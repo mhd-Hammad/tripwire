@@ -118,3 +118,16 @@ def test_sample_legit_messages_are_quiet(sample):
 
 def test_empty_message():
     assert codes("") == set()
+
+
+@pytest.mark.parametrize(
+    "text,code",
+    [
+        ("Send 0.05 BTC to unlock your withdrawal.", "fee_to_release"),
+        ("Pay $30 to activate your account and withdraw winnings", "fee_to_release"),
+        ("Message me on WhatsApp for the details", "moves_to_chat_app"),
+        ("Contact our agent on Telegram", "moves_to_chat_app"),
+    ],
+)
+def test_advance_fee_and_chat_app_rules(text, code):
+    assert code in codes(text)

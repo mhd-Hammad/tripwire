@@ -52,7 +52,10 @@ RULES: list[Rule] = [
        rf"\b(?:send|pay)\b[^.!?\n]{{0,40}}\b(?:zelle|cash ?app|venmo|paypal\.me)\b|\b(?:zelle|cash ?app|venmo)\b[^.!?\n]{{0,30}}\b(?:me|us|to)\b"),
     _r("fee_to_release", "medium", "It asks for a small fee to release a package, prize or account.",
        r"\b(?:pay|fee|charge|deposit|cost)\b[^.!?\n]{0,50}\b(?:release|claim|unlock|redeliver\w*|customs|clearance|processing|your (?:prize|winnings|package|parcel))\b"
-       r"|\b(?:release|claim|unlock|redeliver\w*)\b[^.!?\n]{0,40}\b(?:fee|payment|deposit)\b"),
+       r"|\b(?:release|claim|unlock|redeliver\w*)\b[^.!?\n]{0,40}\b(?:fee|payment|deposit)\b"
+       r"|\b(?:send|pay|deposit|transfer)\b[^.!?\n]{0,50}\bto (?:unlock|release|claim|withdraw|activate)\b"),
+    _r("moves_to_chat_app", "medium", "It pushes you to continue on a private chat app, away from any official channel.",
+       r"\b(?:whatsapp|telegram|signal app|wechat|text me on|message me on|dm me)\b"),
     _r("asks_for_secrets", "high", "It asks you to hand over a password, code, PIN or card detail. Real companies do not.",
        rf"\b(?:enter|send|share|provide|confirm|verify|reply with|give|read out|tell us|submit|update)\b[^.!?\n]{{0,40}}\b{_SENSITIVE}\b", negatable=True),
     _r("remote_access", "high", "It asks you to install or allow remote-control software, which gives the caller full access to your device.",

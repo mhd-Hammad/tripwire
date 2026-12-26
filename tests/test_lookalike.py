@@ -72,9 +72,9 @@ def test_unknown_claimed_brand_is_ignored():
     assert "sender_domain_mismatch" not in codes("https://random-shop.top", ["Bob's Pizza"])
 
 
-def test_claimed_brand_and_imitation_do_not_double_count_the_same_brand():
-    c = codes("https://paypa1.com", ["PayPal"])
-    assert "lookalike_spelling" in c and "sender_domain_mismatch" not in c
+def test_imitating_the_claimed_brand_raises_both_signals():
+    # "this message is from PayPal" + "the link imitates PayPal" are two separate true facts
+    assert {"lookalike_spelling", "sender_domain_mismatch"} <= codes("https://paypa1.com", ["PayPal"])
 
 
 @pytest.mark.parametrize("name,brand", [("Google Play", "google"), ("PayPal Inc.", "paypal"), ("Chase Bank", "chase"),

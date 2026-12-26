@@ -196,7 +196,7 @@ def check_lookalike(url_or_host: str, claimed_brands: Iterable[str] = ()) -> Evi
     # who the message says it is, versus where the link goes
     for claimed in claimed_brands:
         brand = resolve_brand(claimed)
-        if brand and brand not in found_brands and not is_official(host, brand):
+        if brand and not is_official(host, brand):
             sigs.append(Signal(code="sender_domain_mismatch", severity="high", message=f"The message claims to be from {claimed}, but the link goes to {registered_domain(host)}, which is not {brand}'s website."))
             ev.data.setdefault("claimed_mismatch", []).append(brand)
         elif brand and is_official(host, brand):

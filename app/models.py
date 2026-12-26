@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
+
+from app.pipeline.evidence import Evidence
 
 
 class PaymentRequest(BaseModel):
@@ -23,3 +27,22 @@ class ExtractedClaims(BaseModel):
     degraded: bool = False  # True when the model step failed and only pattern matching ran
     model: str | None = None  # which model produced the structured fields
     fallback_model_used: bool = False
+
+
+class Reason(BaseModel):
+    code: str
+    severity: str
+    message: str
+    weight: int
+    tool: str
+    target: str = ""
+
+
+class Verdict(BaseModel):
+    verdict: Literal["likely_safe", "suspicious", "scam"]
+    score: int  # 0 to 100
+    confidence: Literal["high", "medium", "low"]
+    reasons: list[Reason]  # strongest first
+    caveats: list[str]  # things that limit how far the verdict can be trusted
+    claims: ExtractedClaims
+    evidence: list[Evidence]

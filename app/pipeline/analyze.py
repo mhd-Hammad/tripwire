@@ -1,0 +1,118 @@
+"""Run the whole investigation: extract claims, gather evidence in parallel, score."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from urllib.parse import urlsplit
+
+from app.llm import LLMClient
+from app.models import ExtractedClaims, Verdict
+from app.pipeline.domain_age import check_domain_age
+from app.pipeline.evidence import Evidence
+from app.pipeline.extractor import extract
+from app.pipeline.lookalike import check_lookalike
+from app.pipeline.message_rules import check_message_rules
+from app.pipeline.redirects import trace_redirects
+from app.pipeline.scoring import score
+from app.pipeline.tls_check import check_tls
+from app.pipeline.urlutil import hostname_of, is_ip_literal, normalize_url, registered_domain
+
+log = logging.getLogger("tripwire.analyze")
+
+MAX_URLS = 5
+TOOL_TIMEOUT_S = 12.0
+
+# Senders that anyone can register, so an email address at one says nothing about a brand.
+_FREE_MAIL = {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "proton.me", "protonmail.com", "aol.com", "live.com", "mail.com", "gmx.com"}
+
+
+@dataclass
+class Tools:
+    """Network tools, injectable so tests can run without the internet."""
+
+    redirects: Callable[[str], Awaitable[Evidence]] = trace_redirects
+    domain_age: Callable[[str], Awaitable[Evidence]] = check_domain_age
+    tls: Callable[[str], Awaitable[Evidence]] = check_tls
+
+
+async def _guard(tool: str, target: str, coro: Awaitable[Evidence]) -> Evidence:
+    """A tool failing or hanging must never take down the investigation."""
+    try:
+        return await asyncio.wait_for(coro, timeout=TOOL_TIMEOUT_S)
+    except asyncio.TimeoutError:
+        return Evidence(tool=tool, target=target, ok=False, error="timeout")
+    except Exception as exc:  # noqa: BLE001 - deliberate: isolate every tool
+        log.warning("tool %s failed on %s: %s", tool, target, type(exc).__name__)
+        return Evidence(tool=tool, target=target, ok=False, error=type(exc).__name__)
+
+
+async def _investigate_url(url: str, claimed: list[str], tools: Tools) -> list[Evidence]:
+    start = normalize_url(url)
+    out: list[Evidence] = []
+
+    trace = await _guard("redirects", start, tools.redirects(start))
+    out.append(trace)
+    final = trace.data.get("final_url") or start
+
+    hosts: list[str] = []
+    for u in (start, final):
+        h = hostname_of(u)
+        if h and h not in hosts:
+            hosts.append(h)
+
+    jobs: list[Awaitable[Evidence]] = []
+    for h in hosts:
+        out.append(check_lookalike(h, claimed))  # pure code, cannot fail on the network
+        if not is_ip_literal(h):
+            jobs.append(_guard("domain_age", registered_domain(h), tools.domain_age(h)))
+    tls_hosts = [h for h in hosts if not is_ip_literal(h)]
+    if urlsplit(final).scheme == "https" and tls_hosts:
+        h = hostname_of(final)
+        if h and not is_ip_literal(h):
+            jobs.append(_guard("tls", h, tools.tls(h)))
+    out.extend(await asyncio.gather(*jobs))
+    return out
+
+
+async def analyze(
+    client: LLMClient,
+    *,
+    text: str | None = None,
+    image: bytes | None = None,
+    image_mime: str = "image/png",
+    tools: Tools | None = None,
+) -> Verdict:
+    tools = tools or Tools()
+    claims: ExtractedClaims = await extract(client, text=text, image=image, image_mime=image_mime)
+
+    urls = claims.urls[:MAX_URLS]
+    # Who the message says it is from. Brands merely mentioned in the body ("Apple gift cards") are not claims.
+    claimed = [claims.claimed_sender] if claims.claimed_sender else []
+    per_url = await asyncio.gather(*(_investigate_url(u, claimed, tools) for u in urls))
+
+    evidence: list[Evidence] = [e for group in per_url for e in group]
+    evidence = _dedupe_lookups(evidence)
+
+    for addr in claims.emails:
+        domain = addr.rsplit("@", 1)[-1].lower()
+        if domain not in _FREE_MAIL:
+            evidence.append(check_lookalike(domain, []))
+
+    evidence.append(check_message_rules(claims))
+    return score(claims, evidence)
+
+
+def _dedupe_lookups(evidence: list[Evidence]) -> list[Evidence]:
+    seen: set[tuple[str, str]] = set()
+    out = []
+    for e in evidence:
+        if e.tool in ("domain_age", "tls", "lookalike"):
+            key = (e.tool, e.target)
+            if key in seen:
+                continue
+            seen.add(key)
+        out.append(e)
+    return out
