@@ -42,16 +42,16 @@ def make_client(rec: Recorder) -> LLMClient:
 
 
 async def test_returns_text_and_sends_key_in_header_not_url():
-    rec = Recorder({"gemma-4-26b-a4b-it": [ok(" hello ")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [ok(" hello ")]})
     res = await make_client(rec).generate("hi")
     assert res.text == "hello"
-    assert res.model == "gemma-4-26b-a4b-it"
+    assert res.model == "gemini-3.5-flash-lite"
     assert rec.headers[0]["x-goog-api-key"] == "test-key"
     assert "test-key" not in rec.urls[0]
 
 
 async def test_cache_avoids_second_call():
-    rec = Recorder({"gemma-4-26b-a4b-it": [ok("first")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [ok("first")]})
     client = make_client(rec)
     a = await client.generate("same prompt")
     b = await client.generate("same prompt")
@@ -61,29 +61,29 @@ async def test_cache_avoids_second_call():
 
 
 async def test_retries_503_then_succeeds():
-    rec = Recorder({"gemma-4-26b-a4b-it": [httpx.Response(503), ok("fine")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [httpx.Response(503), ok("fine")]})
     res = await make_client(rec).generate("hi")
     assert res.text == "fine"
-    assert rec.calls == ["gemma-4-26b-a4b-it"] * 2
+    assert rec.calls == ["gemini-3.5-flash-lite"] * 2
 
 
 async def test_falls_back_to_next_model_after_repeated_failures():
     rec = Recorder(
         {
-            "gemma-4-26b-a4b-it": [httpx.Response(503)] * 3,
-            "gemma-4-31b-it": [ok("from second")],
+            "gemini-3.5-flash-lite": [httpx.Response(503)] * 3,
+            "gemma-4-26b-a4b-it": [ok("from second")],
         }
     )
     res = await make_client(rec).generate("hi")
     assert res.text == "from second"
-    assert res.model == "gemma-4-31b-it"
+    assert res.model == "gemma-4-26b-a4b-it"
 
 
 async def test_non_retryable_error_skips_to_next_model_without_retry():
-    rec = Recorder({"gemma-4-26b-a4b-it": [httpx.Response(400)], "gemma-4-31b-it": [ok("ok")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [httpx.Response(400)], "gemma-4-26b-a4b-it": [ok("ok")]})
     res = await make_client(rec).generate("hi")
-    assert res.model == "gemma-4-31b-it"
-    assert rec.calls == ["gemma-4-26b-a4b-it", "gemma-4-31b-it"]
+    assert res.model == "gemma-4-26b-a4b-it"
+    assert rec.calls == ["gemini-3.5-flash-lite", "gemma-4-26b-a4b-it"]
 
 
 async def test_all_models_failing_raises():
@@ -107,14 +107,14 @@ async def test_rate_limiter_spaces_requests_per_model():
         slept.append(s)
         now[0] += s
 
-    rec = Recorder({"gemma-4-26b-a4b-it": [ok("a"), ok("b"), ok("c")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [ok("a"), ok("b"), ok("c")]})
     client = LLMClient(
         Settings(gemini_api_key="k"),
         http=httpx.AsyncClient(transport=httpx.MockTransport(rec)),
         cache=DiskCache(":memory:"),
         sleep=fake_sleep,
         clock=lambda: now[0],
-        rpm={"gemma-4-26b-a4b-it": 30},
+        rpm={"gemini-3.5-flash-lite": 30},
     )
     for prompt in ("p1", "p2", "p3"):
         await client.generate(prompt)
@@ -132,14 +132,14 @@ async def test_cached_calls_do_not_consume_rate_limit():
         slept.append(s)
         now[0] += s
 
-    rec = Recorder({"gemma-4-26b-a4b-it": [ok("a")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [ok("a")]})
     client = LLMClient(
         Settings(gemini_api_key="k"),
         http=httpx.AsyncClient(transport=httpx.MockTransport(rec)),
         cache=DiskCache(":memory:"),
         sleep=fake_sleep,
         clock=lambda: now[0],
-        rpm={"gemma-4-26b-a4b-it": 30},
+        rpm={"gemini-3.5-flash-lite": 30},
     )
     for _ in range(5):
         await client.generate("same")
@@ -148,13 +148,13 @@ async def test_cached_calls_do_not_consume_rate_limit():
 
 
 async def test_result_flags_fallback_model():
-    rec = Recorder({"gemma-4-26b-a4b-it": [httpx.Response(503)] * 3, "gemma-4-31b-it": [ok("x")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [httpx.Response(503)] * 3, "gemma-4-26b-a4b-it": [ok("x")]})
     res = await make_client(rec).generate("hi")
     assert res.fallback is True
 
 
 async def test_preferred_model_is_not_flagged_as_fallback():
-    rec = Recorder({"gemma-4-26b-a4b-it": [ok("x")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [ok("x")]})
     res = await make_client(rec).generate("hi")
     assert res.fallback is False
 
@@ -162,8 +162,8 @@ async def test_preferred_model_is_not_flagged_as_fallback():
 async def test_fallback_answers_are_never_cached():
     rec = Recorder(
         {
-            "gemma-4-26b-a4b-it": [httpx.Response(503)] * 3 + [ok("preferred again")],
-            "gemma-4-31b-it": [ok("degraded")],
+            "gemini-3.5-flash-lite": [httpx.Response(503)] * 3 + [ok("preferred again")],
+            "gemma-4-26b-a4b-it": [ok("degraded")],
         }
     )
     client = make_client(rec)
@@ -179,7 +179,7 @@ def test_cache_is_disabled_by_default():
 
 
 async def test_client_without_cache_calls_every_time():
-    rec = Recorder({"gemma-4-26b-a4b-it": [ok("1"), ok("2")]})
+    rec = Recorder({"gemini-3.5-flash-lite": [ok("1"), ok("2")]})
     client = LLMClient(
         Settings(gemini_api_key="k"),
         http=httpx.AsyncClient(transport=httpx.MockTransport(rec)),

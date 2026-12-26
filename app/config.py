@@ -10,8 +10,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Model chains, tried in order. The first entry is the preferred model.
-TEXT_MODELS = ("gemma-4-26b-a4b-it", "gemma-4-31b-it", "gemini-3.5-flash-lite")
+# Model chains, tried in order. Flash-Lite is first: in live checks it answered in 1-8s, while
+# Gemma took 15-45s and often returned 503. Bulk jobs (benchmark) can pass models= to prefer Gemma.
+TEXT_MODELS = ("gemini-3.5-flash-lite", "gemma-4-26b-a4b-it", "gemma-4-31b-it")
 VISION_MODELS = ("gemini-3.5-flash-lite",)
 
 # Requests per minute, from the AI Studio rate-limit page for this key.
