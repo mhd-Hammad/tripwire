@@ -49,7 +49,7 @@ RULES: list[Rule] = [
     _r("pay_wire", "high", "It asks for a wire or money-transfer service payment, which is hard to recover.",
        r"\b(?:wire (?:transfer|the|money|funds)|western union|moneygram|bank transfer|remittance)\b"),
     _r("pay_p2p", "medium", "It asks you to pay a person through a peer-to-peer app.",
-       rf"\b{_PAY_VERB}\b[^.!?\n]{{0,40}}\b(?:zelle|cash ?app|venmo|paypal\.me)\b|\b(?:zelle|cash ?app|venmo)\b[^.!?\n]{{0,30}}\b(?:me|us|to)\b"),
+       rf"\b(?:send|pay)\b[^.!?\n]{{0,40}}\b(?:zelle|cash ?app|venmo|paypal\.me)\b|\b(?:zelle|cash ?app|venmo)\b[^.!?\n]{{0,30}}\b(?:me|us|to)\b"),
     _r("fee_to_release", "medium", "It asks for a small fee to release a package, prize or account.",
        r"\b(?:pay|fee|charge|deposit|cost)\b[^.!?\n]{0,50}\b(?:release|claim|unlock|redeliver\w*|customs|clearance|processing|your (?:prize|winnings|package|parcel))\b"
        r"|\b(?:release|claim|unlock|redeliver\w*)\b[^.!?\n]{0,40}\b(?:fee|payment|deposit)\b"),
