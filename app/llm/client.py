@@ -29,6 +29,7 @@ class LLMResult:
     text: str
     model: str
     cached: bool = False
+    fallback: bool = False  # True when a model other than the preferred one answered
 
 
 class _RateLimiter:
@@ -63,7 +64,12 @@ class LLMClient:
     ) -> None:
         self._settings = settings
         self._http = http or httpx.AsyncClient(timeout=settings.request_timeout_s)
-        self._cache = cache if cache is not None else DiskCache(settings.cache_path)
+        if cache is not None:
+            self._cache: DiskCache | None = cache
+        elif settings.cache_enabled:
+            self._cache = DiskCache(settings.cache_path, settings.cache_ttl_s)
+        else:
+            self._cache = None
         self._sleep = sleep
         self._clock = clock
         self._rpm = {**DEFAULT_RPM, **(rpm or {})}
@@ -86,13 +92,28 @@ class LLMClient:
         json_mode: bool = False,
         models: tuple[str, ...] | None = None,
     ) -> LLMResult:
-        """Return the model's text. Images require a vision-capable model chain."""
+        """Return the model's text, within the total time limit. Images use the vision chain."""
+        try:
+            async with asyncio.timeout(self._settings.total_timeout_s):
+                return await self._generate(prompt, images, image_mime, json_mode, models)
+        except TimeoutError as exc:
+            raise LLMError(f"timed out after {self._settings.total_timeout_s:.0f}s") from exc
+
+    async def _generate(
+        self,
+        prompt: str,
+        images: list[bytes] | None,
+        image_mime: str,
+        json_mode: bool,
+        models: tuple[str, ...] | None,
+    ) -> LLMResult:
         chain = models or (VISION_MODELS if images else TEXT_MODELS)
         key = make_key(chain, prompt, images, json_mode)
 
-        hit = self._cache.get(key)
-        if hit is not None:
-            return LLMResult(text=hit["text"], model=hit["model"], cached=True)
+        if self._cache is not None:
+            hit = self._cache.get(key)
+            if hit is not None:
+                return LLMResult(text=hit["text"], model=hit["model"], cached=True, fallback=hit["model"] != chain[0])
 
         last_error: Exception | None = None
         for model in chain:
@@ -102,8 +123,11 @@ class LLMClient:
                 log.warning("model %s failed, trying next: %s", model, exc)
                 last_error = exc
                 continue
-            self._cache.set(key, {"text": text, "model": model})
-            return LLMResult(text=text, model=model)
+            is_fallback = model != chain[0]
+            # Never store a fallback answer: it would outlive the outage that caused it.
+            if self._cache is not None and not is_fallback:
+                self._cache.set(key, {"text": text, "model": model})
+            return LLMResult(text=text, model=model, fallback=is_fallback)
 
         raise LLMError(f"all models failed: {last_error}")
 

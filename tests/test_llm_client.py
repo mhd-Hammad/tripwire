@@ -145,3 +145,70 @@ async def test_cached_calls_do_not_consume_rate_limit():
         await client.generate("same")
     assert len(rec.calls) == 1
     assert slept == []
+
+
+async def test_result_flags_fallback_model():
+    rec = Recorder({"gemma-4-26b-a4b-it": [httpx.Response(503)] * 3, "gemma-4-31b-it": [ok("x")]})
+    res = await make_client(rec).generate("hi")
+    assert res.fallback is True
+
+
+async def test_preferred_model_is_not_flagged_as_fallback():
+    rec = Recorder({"gemma-4-26b-a4b-it": [ok("x")]})
+    res = await make_client(rec).generate("hi")
+    assert res.fallback is False
+
+
+async def test_fallback_answers_are_never_cached():
+    rec = Recorder(
+        {
+            "gemma-4-26b-a4b-it": [httpx.Response(503)] * 3 + [ok("preferred again")],
+            "gemma-4-31b-it": [ok("degraded")],
+        }
+    )
+    client = make_client(rec)
+    first = await client.generate("same")
+    second = await client.generate("same")
+    assert first.text == "degraded"
+    assert second.text == "preferred again"  # not served from cache
+    assert second.cached is False
+
+
+def test_cache_is_disabled_by_default():
+    assert Settings().cache_enabled is False
+
+
+async def test_client_without_cache_calls_every_time():
+    rec = Recorder({"gemma-4-26b-a4b-it": [ok("1"), ok("2")]})
+    client = LLMClient(
+        Settings(gemini_api_key="k"),
+        http=httpx.AsyncClient(transport=httpx.MockTransport(rec)),
+        sleep=no_sleep,
+    )
+    assert (await client.generate("p")).text == "1"
+    assert (await client.generate("p")).text == "2"
+
+
+def test_cache_entries_expire():
+    now = [1000.0]
+    cache = DiskCache(":memory:", ttl_s=60, now=lambda: now[0])
+    cache.set("k", {"text": "a", "model": "m"})
+    assert cache.get("k") == {"text": "a", "model": "m"}
+    now[0] += 61
+    assert cache.get("k") is None
+
+
+async def test_total_timeout_raises_llm_error():
+    import asyncio
+
+    async def slow(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(5)
+        return ok("late")
+
+    client = LLMClient(
+        Settings(gemini_api_key="k", total_timeout_s=0.1),
+        http=httpx.AsyncClient(transport=httpx.MockTransport(slow)),
+        sleep=no_sleep,
+    )
+    with pytest.raises(LLMError, match="timed out"):
+        await client.generate("hi")
