@@ -113,3 +113,8 @@ def test_typo_is_medium_not_high_because_real_words_collide_with_brands():
     sev = {s.code: s.severity for s in check_lookalike("amazom.com").signals}
     assert sev["typosquat"] == "medium"
     assert {s.code: s.severity for s in check_lookalike("paypa1.com").signals}["lookalike_spelling"] == "high"
+
+
+def test_messages_use_readable_brand_names():
+    msgs = " ".join(s.message for s in check_lookalike("https://wellsfargo-secure-login.top", ["Wells Fargo"]).signals)
+    assert "Wells Fargo" in msgs and "wellsfargo" not in msgs.replace("wellsfargo-secure-login", "")

@@ -12,6 +12,7 @@ from app.llm import LLMClient
 from app.models import ExtractedClaims, Verdict
 from app.pipeline.domain_age import check_domain_age
 from app.pipeline.evidence import Evidence
+from app.pipeline.explainer import explain
 from app.pipeline.extractor import extract
 from app.pipeline.lookalike import check_lookalike
 from app.pipeline.message_rules import check_message_rules
@@ -84,6 +85,7 @@ async def analyze(
     image: bytes | None = None,
     image_mime: str = "image/png",
     tools: Tools | None = None,
+    with_explanation: bool = True,
 ) -> Verdict:
     tools = tools or Tools()
     claims: ExtractedClaims = await extract(client, text=text, image=image, image_mime=image_mime)
@@ -102,7 +104,10 @@ async def analyze(
             evidence.append(check_lookalike(domain, []))
 
     evidence.append(check_message_rules(claims))
-    return score(claims, evidence)
+    verdict = score(claims, evidence)
+    if with_explanation:
+        verdict.explanation = await explain(client, verdict)
+    return verdict
 
 
 def _dedupe_lookups(evidence: list[Evidence]) -> list[Evidence]:
