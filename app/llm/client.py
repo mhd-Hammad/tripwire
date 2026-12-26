@@ -1,0 +1,162 @@
+"""Async Gemini client with disk cache, per-model rate limiting, retry and model fallback."""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import logging
+import random
+import time
+from dataclasses import dataclass
+from typing import Awaitable, Callable
+
+import httpx
+
+from app.config import DEFAULT_RPM, TEXT_MODELS, VISION_MODELS, Settings
+from app.llm.cache import DiskCache, make_key
+
+log = logging.getLogger("tripwire.llm")
+
+RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
+
+class LLMError(RuntimeError):
+    """Raised when every model in the chain failed."""
+
+
+@dataclass(frozen=True)
+class LLMResult:
+    text: str
+    model: str
+    cached: bool = False
+
+
+class _RateLimiter:
+    """Spaces requests for one model so we stay under its requests-per-minute limit."""
+
+    def __init__(self, rpm: int, clock: Callable[[], float], sleep: Callable[[float], Awaitable[None]]) -> None:
+        self._interval = 60.0 / max(rpm, 1)
+        self._next_at = 0.0
+        self._lock = asyncio.Lock()
+        self._clock = clock
+        self._sleep = sleep
+
+    async def wait(self) -> None:
+        async with self._lock:
+            now = self._clock()
+            if now < self._next_at:
+                await self._sleep(self._next_at - now)
+                now = self._clock()
+            self._next_at = max(now, self._next_at) + self._interval
+
+
+class LLMClient:
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        http: httpx.AsyncClient | None = None,
+        cache: DiskCache | None = None,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+        clock: Callable[[], float] = time.monotonic,
+        rpm: dict[str, int] | None = None,
+    ) -> None:
+        self._settings = settings
+        self._http = http or httpx.AsyncClient(timeout=settings.request_timeout_s)
+        self._cache = cache if cache is not None else DiskCache(settings.cache_path)
+        self._sleep = sleep
+        self._clock = clock
+        self._rpm = {**DEFAULT_RPM, **(rpm or {})}
+        self._limiters: dict[str, _RateLimiter] = {}
+
+    async def aclose(self) -> None:
+        await self._http.aclose()
+
+    def _limiter(self, model: str) -> _RateLimiter:
+        if model not in self._limiters:
+            self._limiters[model] = _RateLimiter(self._rpm.get(model, 10), self._clock, self._sleep)
+        return self._limiters[model]
+
+    async def generate(
+        self,
+        prompt: str,
+        *,
+        images: list[bytes] | None = None,
+        image_mime: str = "image/png",
+        json_mode: bool = False,
+        models: tuple[str, ...] | None = None,
+    ) -> LLMResult:
+        """Return the model's text. Images require a vision-capable model chain."""
+        chain = models or (VISION_MODELS if images else TEXT_MODELS)
+        key = make_key(chain, prompt, images, json_mode)
+
+        hit = self._cache.get(key)
+        if hit is not None:
+            return LLMResult(text=hit["text"], model=hit["model"], cached=True)
+
+        last_error: Exception | None = None
+        for model in chain:
+            try:
+                text = await self._call_with_retry(model, prompt, images, image_mime, json_mode)
+            except LLMError as exc:
+                log.warning("model %s failed, trying next: %s", model, exc)
+                last_error = exc
+                continue
+            self._cache.set(key, {"text": text, "model": model})
+            return LLMResult(text=text, model=model)
+
+        raise LLMError(f"all models failed: {last_error}")
+
+    async def _call_with_retry(
+        self, model: str, prompt: str, images: list[bytes] | None, image_mime: str, json_mode: bool
+    ) -> str:
+        attempts = self._settings.max_attempts_per_model
+        for attempt in range(1, attempts + 1):
+            await self._limiter(model).wait()
+            try:
+                return await self._call_once(model, prompt, images, image_mime, json_mode)
+            except _Retryable as exc:
+                if attempt == attempts:
+                    raise LLMError(f"{model}: {exc}") from exc
+                delay = min(2 ** attempt, 20) + random.uniform(0, 0.5)
+                log.info("%s attempt %d failed (%s); retrying in %.1fs", model, attempt, exc, delay)
+                await self._sleep(delay)
+        raise LLMError(f"{model}: exhausted attempts")  # pragma: no cover
+
+    async def _call_once(
+        self, model: str, prompt: str, images: list[bytes] | None, image_mime: str, json_mode: bool
+    ) -> str:
+        parts: list[dict] = [{"text": prompt}]
+        for img in images or []:
+            parts.append({"inline_data": {"mime_type": image_mime, "data": base64.b64encode(img).decode()}})
+        body: dict = {"contents": [{"parts": parts}]}
+        if json_mode:
+            body["generationConfig"] = {"responseMimeType": "application/json"}
+
+        url = f"{self._settings.api_base}/models/{model}:generateContent"
+        try:
+            resp = await self._http.post(
+                url,
+                json=body,
+                headers={"x-goog-api-key": self._settings.gemini_api_key},  # header, never in the URL or logs
+            )
+        except httpx.TransportError as exc:
+            raise _Retryable(f"network error: {type(exc).__name__}") from exc
+
+        if resp.status_code in RETRYABLE_STATUS:
+            raise _Retryable(f"HTTP {resp.status_code}")
+        if resp.status_code != 200:
+            raise LLMError(f"{model}: HTTP {resp.status_code}")
+
+        try:
+            data = resp.json()
+            parts_out = data["candidates"][0]["content"]["parts"]
+            # Some models emit "thought" parts first; the answer is the last text part.
+            texts = [p["text"] for p in parts_out if "text" in p and not p.get("thought")]
+            return texts[-1].strip()
+        except (KeyError, IndexError, ValueError) as exc:
+            raise LLMError(f"{model}: unexpected response shape") from exc
+
+
+class _Retryable(Exception):
+    pass

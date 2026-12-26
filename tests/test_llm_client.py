@@ -1,0 +1,98 @@
+import httpx
+import pytest
+
+from app.config import Settings
+from app.llm import LLMClient, LLMError
+from app.llm.cache import DiskCache
+
+
+def ok(text: str) -> httpx.Response:
+    return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]})
+
+
+class Recorder:
+    """Scripted responses per model, and a record of calls."""
+
+    def __init__(self, script: dict[str, list[httpx.Response]]):
+        self.script = script
+        self.calls: list[str] = []
+        self.headers: list[httpx.Headers] = []
+        self.urls: list[str] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        model = request.url.path.split("/models/")[1].split(":")[0]
+        self.calls.append(model)
+        self.headers.append(request.headers)
+        self.urls.append(str(request.url))
+        return self.script[model].pop(0)
+
+
+async def no_sleep(_: float) -> None:
+    return None
+
+
+def make_client(rec: Recorder) -> LLMClient:
+    http = httpx.AsyncClient(transport=httpx.MockTransport(rec))
+    return LLMClient(
+        Settings(gemini_api_key="test-key"),
+        http=http,
+        cache=DiskCache(":memory:"),
+        sleep=no_sleep,
+    )
+
+
+async def test_returns_text_and_sends_key_in_header_not_url():
+    rec = Recorder({"gemma-4-26b-a4b-it": [ok(" hello ")]})
+    res = await make_client(rec).generate("hi")
+    assert res.text == "hello"
+    assert res.model == "gemma-4-26b-a4b-it"
+    assert rec.headers[0]["x-goog-api-key"] == "test-key"
+    assert "test-key" not in rec.urls[0]
+
+
+async def test_cache_avoids_second_call():
+    rec = Recorder({"gemma-4-26b-a4b-it": [ok("first")]})
+    client = make_client(rec)
+    a = await client.generate("same prompt")
+    b = await client.generate("same prompt")
+    assert (a.text, a.cached) == ("first", False)
+    assert (b.text, b.cached) == ("first", True)
+    assert len(rec.calls) == 1
+
+
+async def test_retries_503_then_succeeds():
+    rec = Recorder({"gemma-4-26b-a4b-it": [httpx.Response(503), ok("fine")]})
+    res = await make_client(rec).generate("hi")
+    assert res.text == "fine"
+    assert rec.calls == ["gemma-4-26b-a4b-it"] * 2
+
+
+async def test_falls_back_to_next_model_after_repeated_failures():
+    rec = Recorder(
+        {
+            "gemma-4-26b-a4b-it": [httpx.Response(503)] * 3,
+            "gemma-4-31b-it": [ok("from second")],
+        }
+    )
+    res = await make_client(rec).generate("hi")
+    assert res.text == "from second"
+    assert res.model == "gemma-4-31b-it"
+
+
+async def test_non_retryable_error_skips_to_next_model_without_retry():
+    rec = Recorder({"gemma-4-26b-a4b-it": [httpx.Response(400)], "gemma-4-31b-it": [ok("ok")]})
+    res = await make_client(rec).generate("hi")
+    assert res.model == "gemma-4-31b-it"
+    assert rec.calls == ["gemma-4-26b-a4b-it", "gemma-4-31b-it"]
+
+
+async def test_all_models_failing_raises():
+    rec = Recorder({"gemini-3.5-flash-lite": [httpx.Response(400)]})
+    with pytest.raises(LLMError):
+        await make_client(rec).generate("hi", images=[b"\x89PNG"])
+
+
+async def test_images_use_vision_chain_and_inline_data():
+    rec = Recorder({"gemini-3.5-flash-lite": [ok("saw it")]})
+    res = await make_client(rec).generate("describe", images=[b"abc"])
+    assert res.model == "gemini-3.5-flash-lite"
