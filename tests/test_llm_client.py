@@ -96,3 +96,52 @@ async def test_images_use_vision_chain_and_inline_data():
     rec = Recorder({"gemini-3.5-flash-lite": [ok("saw it")]})
     res = await make_client(rec).generate("describe", images=[b"abc"])
     assert res.model == "gemini-3.5-flash-lite"
+
+
+async def test_rate_limiter_spaces_requests_per_model():
+    """With 30 RPM, calls to one model must be at least 2s apart on the (fake) clock."""
+    now = [0.0]
+    slept: list[float] = []
+
+    async def fake_sleep(s: float) -> None:
+        slept.append(s)
+        now[0] += s
+
+    rec = Recorder({"gemma-4-26b-a4b-it": [ok("a"), ok("b"), ok("c")]})
+    client = LLMClient(
+        Settings(gemini_api_key="k"),
+        http=httpx.AsyncClient(transport=httpx.MockTransport(rec)),
+        cache=DiskCache(":memory:"),
+        sleep=fake_sleep,
+        clock=lambda: now[0],
+        rpm={"gemma-4-26b-a4b-it": 30},
+    )
+    for prompt in ("p1", "p2", "p3"):
+        await client.generate(prompt)
+
+    assert len(rec.calls) == 3
+    assert slept == [pytest.approx(2.0), pytest.approx(2.0)]  # first call is free, next two wait
+    assert now[0] == pytest.approx(4.0)
+
+
+async def test_cached_calls_do_not_consume_rate_limit():
+    now = [0.0]
+    slept: list[float] = []
+
+    async def fake_sleep(s: float) -> None:
+        slept.append(s)
+        now[0] += s
+
+    rec = Recorder({"gemma-4-26b-a4b-it": [ok("a")]})
+    client = LLMClient(
+        Settings(gemini_api_key="k"),
+        http=httpx.AsyncClient(transport=httpx.MockTransport(rec)),
+        cache=DiskCache(":memory:"),
+        sleep=fake_sleep,
+        clock=lambda: now[0],
+        rpm={"gemma-4-26b-a4b-it": 30},
+    )
+    for _ in range(5):
+        await client.generate("same")
+    assert len(rec.calls) == 1
+    assert slept == []
