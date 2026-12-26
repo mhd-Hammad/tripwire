@@ -14,7 +14,9 @@ import re
 from datetime import datetime, timezone
 
 from app.llm import LLMClient, LLMError
+from app.data.brands import display_name
 from app.models import Explanation, Verdict
+from app.pipeline.lookalike import resolve_brand
 
 log = logging.getLogger("tripwire.explainer")
 
@@ -29,7 +31,7 @@ _CONTRADICTS_SCAM = re.compile(r"\b(?:is|looks|seems|appears)(?: to be)? (?:perf
 _OVERCLAIMS_SAFE = re.compile(r"\b(?:100%|guarantee\w*|completely safe|definitely safe|is safe|to be safe|is legitimate|is genuine)\b", re.IGNORECASE)
 MAX_SUMMARY = 600
 MAX_STEP = 220
-MAX_EXTRA_STEPS = 3
+MAX_EXTRA_STEPS = 2
 MAX_STEPS = 7
 
 REPORT_STEP = (
@@ -65,9 +67,9 @@ def safety_steps(v: Verdict) -> list[str]:
         steps.append("If you shared a password, code or card number, change that password and call your bank now.")
     if "remote_access" in codes or "tech_support_scare" in codes:
         steps.append("If you let someone connect to your device, uninstall the remote tool, turn off the internet connection and ask someone you trust for help.")
-    sender = v.claims.claimed_sender
-    if sender:
-        steps.append(f"To check if there is a real problem, contact {sender[:60]} using the phone number or website on your card, bill or official app, not the ones in this message.")
+    brand = resolve_brand(v.claims.claimed_sender) if v.claims.claimed_sender else None
+    if brand:
+        steps.append(f"To check if there is a real problem, contact {display_name(brand)} using the phone number or website on your card, bill or official app, not the ones in this message.")
     else:
         steps.append("If it claims to be from a company or person you know, contact them using details you already have.")
     steps.append(REPORT_STEP)
@@ -127,7 +129,7 @@ def _near_duplicate(step: str, existing: list[str]) -> bool:
     a = _words(step)
     for other in existing:
         b = _words(other)
-        if a and b and len(a & b) / len(a | b) >= 0.45:
+        if a and b and len(a & b) / min(len(a), len(b)) >= 0.5:
             return True
     return False
 
@@ -164,7 +166,7 @@ async def explain(client: LLMClient, v: Verdict) -> Explanation:
         if model_summary:
             summary, source = model_summary, "model"
             extra = data.get("extra_steps")
-            if isinstance(extra, list):
+            if isinstance(extra, list) and v.verdict != "likely_safe":  # a clean result needs no extra advice
                 added = 0
                 for item in extra[:10]:
                     step = _clean(item, MAX_STEP)

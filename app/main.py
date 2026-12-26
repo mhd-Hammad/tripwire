@@ -6,7 +6,10 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse
+from pathlib import Path
+
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.limits import DailyBudget, SlidingWindowLimiter
@@ -19,7 +22,12 @@ from app.pipeline.extractor import ExtractionError
 
 log = logging.getLogger("tripwire.api")
 
+STATIC_DIR = Path(__file__).parent / "static"
+
 SECURITY_HEADERS = {
+    # no inline scripts or styles, nothing loaded from other sites; the page only talks to its own server
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; "
+                               "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
@@ -60,6 +68,12 @@ def create_app(
             if fwd:
                 return fwd.split(",")[-1].strip()  # the address our own proxy saw, not one the client wrote
         return request.client.host if request.client else "unknown"
+
+    @app.get("/", include_in_schema=False)
+    async def index() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
+
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/health")
     async def health() -> dict[str, str]:

@@ -164,3 +164,37 @@ def test_trusted_proxy_uses_the_address_the_proxy_appended():
         assert post_text(c, headers={"X-Forwarded-For": "9.9.9.9, 1.1.1.1"}).status_code == 200
         assert post_text(c, headers={"X-Forwarded-For": "8.8.8.8, 2.2.2.2"}).status_code == 200  # different real client
         assert post_text(c, headers={"X-Forwarded-For": "7.7.7.7, 1.1.1.1"}).status_code == 429  # same real client, spoofed prefix
+
+
+def test_home_page_and_assets_are_served():
+    with make() as c:
+        home = c.get("/")
+        js = c.get("/static/app.js")
+        css = c.get("/static/styles.css")
+    assert home.status_code == 200 and "Is this message a scam?" in home.text
+    assert js.status_code == 200 and css.status_code == 200
+
+
+def test_page_has_no_inline_script_and_a_strict_content_security_policy():
+    with make() as c:
+        home = c.get("/")
+    csp = home.headers["content-security-policy"]
+    assert "script-src 'self'" in csp and "'unsafe-inline'" not in csp and "frame-ancestors 'none'" in csp
+    assert "default-src 'none'" in csp
+    import re
+
+    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", home.text)  # every script tag loads a file
+    assert " onclick=" not in home.text and "style=" not in home.text
+
+
+def test_page_has_the_privacy_notice():
+    with make() as c:
+        assert "sent to Google" in c.get("/").text
+
+
+def test_script_never_writes_untrusted_text_as_html():
+    from pathlib import Path
+
+    js = (Path(__file__).parent.parent / "app" / "static" / "app.js").read_text()
+    for banned in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+        assert banned not in js

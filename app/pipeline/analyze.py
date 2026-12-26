@@ -96,13 +96,12 @@ async def analyze(
     per_url = await asyncio.gather(*(_investigate_url(u, claimed, tools) for u in urls))
 
     evidence: list[Evidence] = [e for group in per_url for e in group]
-    evidence = _dedupe_lookups(evidence)
-
     for addr in claims.emails:
         domain = addr.rsplit("@", 1)[-1].lower()
         if domain not in _FREE_MAIL:
             evidence.append(check_lookalike(domain, []))
 
+    evidence = _dedupe_lookups(evidence)
     evidence.append(check_message_rules(claims))
     verdict = score(claims, evidence)
     if with_explanation:
@@ -115,7 +114,7 @@ def _dedupe_lookups(evidence: list[Evidence]) -> list[Evidence]:
     out = []
     for e in evidence:
         if e.tool in ("domain_age", "tls", "lookalike"):
-            key = (e.tool, e.target)
+            key = (e.tool, e.data.get("registered_domain") or e.target, tuple(sorted(s.code for s in e.signals)))
             if key in seen:
                 continue
             seen.add(key)
