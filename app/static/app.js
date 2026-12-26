@@ -1,6 +1,6 @@
 "use strict";
 
-// Everything that comes back from the API is shown with textContent. Never innerHTML:
+// Everything that comes back from the API is shown as plain text (textContent), never parsed as markup:
 // the text of a scam message is attacker-controlled.
 
 const EXAMPLES = {
