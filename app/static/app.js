@@ -11,9 +11,9 @@ const EXAMPLES = {
 };
 
 const VERDICTS = {
-  scam: { icon: "!", title: "This looks like a scam", cls: "scam" },
-  suspicious: { icon: "?", title: "This message looks suspicious", cls: "suspicious" },
-  likely_safe: { icon: "", title: "No clear signs of a scam", cls: "likely_safe" },
+  scam: { label: "Likely a scam", title: "This looks like a scam", cls: "scam" },
+  suspicious: { label: "Be careful", title: "This message looks suspicious", cls: "suspicious" },
+  likely_safe: { label: "Nothing alarming found", title: "No clear signs of a scam", cls: "likely_safe" },
 };
 const TOOL_NAMES = { redirects: "Where the link goes", domain_age: "How old the website is", tls: "Security certificate", lookalike: "Fake brand check", message_rules: "Scam wording" };
 const SEV_LABEL = { high: "High", medium: "Medium", low: "Low", info: "Info" };
@@ -77,8 +77,7 @@ function hideError() { $("error").hidden = true; }
 /* ---------- loading ---------- */
 function startLoading() {
   $("loading").hidden = false;
-  $("input-card").hidden = true;
-  $("intro").hidden = true;
+  $("landing").hidden = true;
   const items = [...document.querySelectorAll("#steps li")];
   let i = 0;
   const paint = () => items.forEach((li, idx) => li.className = idx < i ? "done" : idx === i ? "active" : "");
@@ -121,8 +120,7 @@ async function investigate() {
     renderResult(data);
   } catch (err) {
     stopLoading();
-    $("input-card").hidden = false;
-    $("intro").hidden = false;
+    $("landing").hidden = false;
     showError(err.name === "AbortError" ? "This took too long. Please try again." : err.message || "Could not reach Tripwire. Check your connection and try again.");
   } finally {
     clearTimeout(timer);
@@ -135,11 +133,12 @@ async function investigate() {
 function renderResult(v) {
   const meta = VERDICTS[v.verdict] || VERDICTS.suspicious;
   const card = $("verdict-card");
-  card.className = "card verdict " + meta.cls;
-  $("verdict-icon").textContent = meta.icon;  // the safe icon is drawn in CSS
+  card.className = "case " + meta.cls;
+  $("verdict-label").textContent = meta.label;
+  $("score-num").textContent = String(v.score);
   $("verdict-title").textContent = (v.explanation && v.explanation.headline) || meta.title;
   const conf = { high: "High", medium: "Medium", low: "Low" }[v.confidence] || "";
-  $("verdict-sub").textContent = `Risk score ${v.score} out of 100. Confidence: ${conf}.`;
+  $("verdict-sub").textContent = `Risk score. Confidence: ${conf}.`;
   $("meter-fill").style.left = Math.min(Math.max(v.score, 2), 98) + "%";
   $("summary").textContent = v.explanation ? v.explanation.summary : "";
 
@@ -222,12 +221,16 @@ function renderEvidence(list) {
   const box = $("evidence");
   box.replaceChildren();
   for (const e of list) {
-    const part = el("div", { class: "ev" }, el("h4", {}, TOOL_NAMES[e.tool] || e.tool));
-    if (!e.ok && e.tool !== "message_rules") part.append(el("p", { class: "unknown" }, "Could not be checked (" + (e.error || "unknown reason") + "). Unknown is not treated as safe."));
-    part.append(evidenceDetails(e));
-    for (const s of e.signals || []) part.append(el("p", { class: "unknown" }, (SEV_LABEL[s.severity] || s.severity) + ": " + s.message));
-    if ((e.signals || []).length === 0 && e.ok) part.append(el("p", { class: "unknown" }, "Nothing suspicious found."));
-    box.append(part);
+    const unknown = !e.ok && e.tool !== "message_rules";
+    const flagged = (e.signals || []).some((s) => s.severity === "high" || s.severity === "medium");
+    const state = unknown ? "unknown" : flagged ? "flag" : "ok";
+    const pill = unknown ? "Could not check" : flagged ? "Warning" : "Looks fine";
+    const item = el("li", { class: "tl " + (state === "ok" ? "" : state) },
+      el("h4", {}, TOOL_NAMES[e.tool] || e.tool, el("span", { class: "pill" }, pill)));
+    if (unknown) item.append(el("p", { class: "finding" }, "Could not be checked (" + (e.error || "unknown reason") + "). Unknown is never treated as safe."));
+    item.append(evidenceDetails(e));
+    for (const s of e.signals || []) item.append(el("p", { class: "finding" }, (SEV_LABEL[s.severity] || s.severity) + ": " + s.message));
+    box.append(item);
   }
 }
 
@@ -241,8 +244,7 @@ function init() {
   $("clear").addEventListener("click", clearAll);
   $("again").addEventListener("click", () => {
     $("result").hidden = true;
-    $("input-card").hidden = false;
-    $("intro").hidden = false;
+    $("landing").hidden = false;
     clearAll();
     setMode("text");
     window.scrollTo({ top: 0, behavior: "smooth" });

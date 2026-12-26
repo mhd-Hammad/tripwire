@@ -129,7 +129,7 @@ def _near_duplicate(step: str, existing: list[str]) -> bool:
     a = _words(step)
     for other in existing:
         b = _words(other)
-        if a and b and len(a & b) / min(len(a), len(b)) >= 0.5:
+        if a and b and len(a & b) / min(len(a), len(b)) >= 0.4:
             return True
     return False
 
