@@ -106,15 +106,12 @@ button { font: inherit; }
 @media (max-width: 900px) { .how-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .how-grid { grid-template-columns: 1fr; } }
 
-.steps { margin: 14px 0 0; padding-left: 0; list-style: none; }
-.steps li { padding: 9px 0 9px 32px; position: relative; color: var(--muted); }
-.steps li::before { content: ""; position: absolute; left: 4px; top: 13px; width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--line); }
-.steps li.active { color: var(--text); font-weight: 600; }
-.steps li.active::before { border-color: var(--accent); border-top-color: transparent; animation: spin .9s linear infinite; }
-.steps li.done { color: var(--text); }
-.steps li.done::before { background: var(--safe); border-color: var(--safe); }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .steps li.active::before { animation: none; } }
+.tl.running::before { content: ""; background: none; border: 3px solid var(--accent-soft); border-top-color: var(--accent); animation: spin .9s linear infinite; }
+.tl.running h4 { color: var(--muted); }
+.live .tl { padding-bottom: 16px; }
+.live .tl .finding { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .tl.running::before { animation: none; border-top-color: var(--accent-soft); background: var(--accent-soft); } }
 
 .alert { background: var(--scam-bg); color: var(--scam); border: 1px solid var(--scam); border-radius: 12px; padding: 12px 16px; margin: 16px 0; }
 

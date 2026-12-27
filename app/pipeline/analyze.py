@@ -30,6 +30,13 @@ TOOL_TIMEOUT_S = 12.0
 _FREE_MAIL = {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "proton.me", "protonmail.com", "aol.com", "live.com", "mail.com", "gmx.com"}
 
 
+EventSink = Callable[[dict], Awaitable[None]]
+
+
+async def _noop(_: dict) -> None:
+    return None
+
+
 @dataclass
 class Tools:
     """Network tools, injectable so tests can run without the internet."""
@@ -39,22 +46,31 @@ class Tools:
     tls: Callable[[str], Awaitable[Evidence]] = check_tls
 
 
-async def _guard(tool: str, target: str, coro: Awaitable[Evidence]) -> Evidence:
-    """A tool failing or hanging must never take down the investigation."""
+async def _guard(tool: str, target: str, coro: Awaitable[Evidence], emit: EventSink = _noop) -> Evidence:
+    """A tool failing or hanging must never take down the investigation. Progress is reported as it happens."""
+    await emit({"type": "check", "status": "running", "tool": tool, "target": target})
     try:
-        return await asyncio.wait_for(coro, timeout=TOOL_TIMEOUT_S)
+        ev = await asyncio.wait_for(coro, timeout=TOOL_TIMEOUT_S)
     except asyncio.TimeoutError:
-        return Evidence(tool=tool, target=target, ok=False, error="timeout")
+        ev = Evidence(tool=tool, target=target, ok=False, error="timeout")
     except Exception as exc:  # noqa: BLE001 - deliberate: isolate every tool
         log.warning("tool %s failed on %s: %s", tool, target, type(exc).__name__)
-        return Evidence(tool=tool, target=target, ok=False, error=type(exc).__name__)
+        ev = Evidence(tool=tool, target=target, ok=False, error=type(exc).__name__)
+    await emit({"type": "check", "status": "done", "tool": tool, "target": target, "evidence": ev.model_dump(mode="json")})
+    return ev
 
 
-async def _investigate_url(url: str, claimed: list[str], tools: Tools) -> list[Evidence]:
+async def _instant(tool: str, target: str, ev: Evidence, emit: EventSink) -> Evidence:
+    """Report a check that needs no waiting (pure code) in the same shape as the slow ones."""
+    await emit({"type": "check", "status": "done", "tool": tool, "target": target, "evidence": ev.model_dump(mode="json")})
+    return ev
+
+
+async def _investigate_url(url: str, claimed: list[str], tools: Tools, emit: EventSink = _noop) -> list[Evidence]:
     start = normalize_url(url)
     out: list[Evidence] = []
 
-    trace = await _guard("redirects", start, tools.redirects(start))
+    trace = await _guard("redirects", start, tools.redirects(start), emit)
     out.append(trace)
     final = trace.data.get("final_url") or start
 
@@ -66,14 +82,14 @@ async def _investigate_url(url: str, claimed: list[str], tools: Tools) -> list[E
 
     jobs: list[Awaitable[Evidence]] = []
     for h in hosts:
-        out.append(check_lookalike(h, claimed))  # pure code, cannot fail on the network
+        out.append(await _instant("lookalike", h, check_lookalike(h, claimed), emit))  # pure code, cannot fail on the network
         if not is_ip_literal(h):
-            jobs.append(_guard("domain_age", registered_domain(h), tools.domain_age(h)))
+            jobs.append(_guard("domain_age", registered_domain(h), tools.domain_age(h), emit))
     tls_hosts = [h for h in hosts if not is_ip_literal(h)]
     if urlsplit(final).scheme == "https" and tls_hosts:
         h = hostname_of(final)
         if h and not is_ip_literal(h):
-            jobs.append(_guard("tls", h, tools.tls(h)))
+            jobs.append(_guard("tls", h, tools.tls(h), emit))
     out.extend(await asyncio.gather(*jobs))
     return out
 
@@ -86,25 +102,36 @@ async def analyze(
     image_mime: str = "image/png",
     tools: Tools | None = None,
     with_explanation: bool = True,
+    on_event: EventSink | None = None,
 ) -> Verdict:
+    """Run the investigation. on_event receives progress events (see docs in the API) as work happens."""
     tools = tools or Tools()
+    emit = on_event or _noop
+    await emit({"type": "stage", "stage": "reading"})
     claims: ExtractedClaims = await extract(client, text=text, image=image, image_mime=image_mime)
+    await emit({
+        "type": "claims", "links": len(claims.urls[:MAX_URLS]), "phones": len(claims.phone_numbers),
+        "emails": len(claims.emails), "sender": claims.claimed_sender, "language": claims.language,
+        "degraded": claims.degraded,
+    })
 
     urls = claims.urls[:MAX_URLS]
     # Who the message says it is from. Brands merely mentioned in the body ("Apple gift cards") are not claims.
     claimed = [claims.claimed_sender] if claims.claimed_sender else []
-    per_url = await asyncio.gather(*(_investigate_url(u, claimed, tools) for u in urls))
+    per_url = await asyncio.gather(*(_investigate_url(u, claimed, tools, emit) for u in urls))
 
     evidence: list[Evidence] = [e for group in per_url for e in group]
     for addr in claims.emails:
         domain = addr.rsplit("@", 1)[-1].lower()
         if domain not in _FREE_MAIL:
-            evidence.append(check_lookalike(domain, []))
+            evidence.append(await _instant("lookalike", domain, check_lookalike(domain, []), emit))
 
     evidence = _dedupe_lookups(evidence)
-    evidence.append(check_message_rules(claims))
+    evidence.append(await _instant("message_rules", "message", check_message_rules(claims), emit))
+    await emit({"type": "stage", "stage": "scoring"})
     verdict = score(claims, evidence)
     if with_explanation:
+        await emit({"type": "stage", "stage": "explaining"})
         verdict.explanation = await explain(client, verdict)
     return verdict
 

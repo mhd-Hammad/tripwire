@@ -126,15 +126,11 @@
       </section>
     </div>
 
-    <section id="loading" class="card" hidden aria-live="polite">
-      <h2>Investigating…</h2>
-      <ol id="steps" class="steps">
-        <li data-step="0">Reading the message</li>
-        <li data-step="1">Checking links, website age and certificates</li>
-        <li data-step="2">Looking for fake brand names and scam wording</li>
-        <li data-step="3">Scoring the evidence and writing the explanation</li>
-      </ol>
-      <p class="hint">This usually takes 5 to 20 seconds.</p>
+    <section id="loading" class="card" hidden aria-live="polite" aria-label="Investigation in progress">
+      <p class="eyebrow">Investigation in progress</p>
+      <h2>Working through the evidence…</h2>
+      <ol id="live" class="timeline live"></ol>
+      <p class="hint">Each check appears here as it finishes. This usually takes 5 to 20 seconds.</p>
     </section>
 
     <div id="error" class="alert" role="alert" hidden></div>

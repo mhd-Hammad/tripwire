@@ -57,8 +57,15 @@ async def trace_redirects(url: str, client: httpx.AsyncClient | None = None) -> 
             except httpx.HTTPError as exc:
                 chain.append({"url": current, "status": None})
                 ev.ok = False
-                ev.error = type(exc).__name__
-                ev.signals.append(Signal(code="unreachable", severity="low", message="The link could not be reached, so its destination is unknown."))
+                if "dns lookup failed" in str(exc):
+                    ev.error = "dns_failed"
+                    ev.signals.append(Signal(
+                        code="domain_not_found", severity="low",
+                        message="This website name does not exist (or has been taken down). Scam sites are often removed within days.",
+                    ))
+                else:
+                    ev.error = type(exc).__name__
+                    ev.signals.append(Signal(code="unreachable", severity="low", message="The link could not be reached, so its destination is unknown."))
                 break
 
             chain.append({"url": current, "status": status})

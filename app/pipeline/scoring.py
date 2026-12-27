@@ -33,7 +33,7 @@ WEIGHTS: dict[str, int] = {
     "tls_self_signed": 30, "tls_name_mismatch": 45, "tls_expired": 15, "tls_untrusted": 20, "tls_cert_brand_new": 5,
     # where the link really goes
     "private_target": 60, "ip_literal_host": 25, "punycode_host": 20, "link_shortener": 5, "many_redirects": 8,
-    "too_many_redirects": 20, "no_https": 8, "unreachable": 5, "bad_scheme": 20, "odd_port": 20,
+    "too_many_redirects": 20, "no_https": 8, "unreachable": 5, "domain_not_found": 8, "bad_scheme": 20, "odd_port": 20,
 }
 
 MAX_REASONS = 6
