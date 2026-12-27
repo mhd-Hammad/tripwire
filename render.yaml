@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: tripwire
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false          # set this in the Render dashboard, never in the repo
+      - key: TRIPWIRE_TRUST_PROXY
+        value: "1"
+      - key: TRIPWIRE_DAILY_CAP
+        value: "300"
