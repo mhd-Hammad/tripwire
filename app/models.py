@@ -24,9 +24,16 @@ class ExtractedClaims(BaseModel):
     emails: list[str] = Field(default_factory=list)
     payment_requests: list[PaymentRequest] = Field(default_factory=list)
     claims: list[str] = Field(default_factory=list)  # key assertions the message makes
+    qr_urls: list[str] = Field(default_factory=list)  # links read from QR codes in a screenshot
     degraded: bool = False  # True when the model step failed and only pattern matching ran
     model: str | None = None  # which model produced the structured fields
     fallback_model_used: bool = False
+
+
+class ScamType(BaseModel):
+    id: str
+    name: str
+    how_it_works: list[str]
 
 
 class Reason(BaseModel):
@@ -54,4 +61,5 @@ class Verdict(BaseModel):
     caveats: list[str]  # things that limit how far the verdict can be trusted
     claims: ExtractedClaims
     evidence: list[Evidence]
+    scam_type: ScamType | None = None
     explanation: Explanation | None = None

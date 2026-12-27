@@ -84,6 +84,8 @@ def report_draft(v: Verdict, now: datetime | None = None) -> str:
         f"Assessment: {HEADLINES[v.verdict]} (risk score {v.score}/100, tool: Tripwire)",
         f"Claimed sender: {c.claimed_sender or 'not stated'}",
     ]
+    if v.scam_type:
+        lines.append(f"Type of scam it resembles: {v.scam_type.name}")
     if c.urls:
         lines.append("Links in the message: " + ", ".join(c.urls[:10]))
     if c.phone_numbers:

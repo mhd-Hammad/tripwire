@@ -131,3 +131,22 @@ def test_empty_message():
 )
 def test_advance_fee_and_chat_app_rules(text, code):
     assert code in codes(text)
+
+
+@pytest.mark.parametrize(
+    "text,code",
+    [
+        ("Scan the QR code to pay now", "scan_to_pay"),
+        ("Please scan this QR code below to verify your account", "scan_to_pay"),
+        ("Pay within 24 hours to avoid a $200 penalty", "threat_or_arrest"),
+        ("Your licence suspension will follow", "threat_or_arrest"),
+        ("You may be fined for late payment", "threat_or_arrest"),
+    ],
+)
+def test_qr_prompt_and_penalty_threat_rules(text, code):
+    assert code in codes(text)
+
+
+@pytest.mark.parametrize("text", ["Scan the QR code at the entrance to see the menu", "Scan the code on the box to register your warranty later"])
+def test_scanning_alone_is_not_a_scam(text):
+    assert "scan_to_pay" not in codes(text)
