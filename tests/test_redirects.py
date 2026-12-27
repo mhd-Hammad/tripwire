@@ -114,3 +114,16 @@ async def test_no_https_signal_only_when_page_was_actually_fetched():
     assert "no_https" not in codes(blocked)
     odd = await trace_redirects("http://example.com:22/", client_for({}))
     assert "no_https" not in codes(odd)
+
+
+async def test_dns_failure_is_reported_as_a_missing_website_name():
+    c = client_for({"https://gone.example/": httpx.ConnectError("dns lookup failed for gone.example")})
+    ev = await trace_redirects("https://gone.example/", c)
+    assert ev.ok is False and ev.error == "dns_failed"
+    assert [s.code for s in ev.signals] == ["domain_not_found"]
+
+
+async def test_other_connection_errors_stay_generic():
+    c = client_for({"https://down.example/": httpx.ConnectError("connection refused")})
+    ev = await trace_redirects("https://down.example/", c)
+    assert [s.code for s in ev.signals] == ["unreachable"]

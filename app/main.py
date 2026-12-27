@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import time
 from contextlib import asynccontextmanager
@@ -8,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from pathlib import Path
 
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -73,18 +74,18 @@ def create_app(
     async def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    async def favicon() -> Response:
+        return Response(status_code=204)  # no icon on purpose; avoids a 404 in every browser log
+
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.post("/api/analyze", response_model=Verdict)
-    async def analyze_endpoint(
-        request: Request,
-        text: str | None = Form(default=None),
-        image: UploadFile | None = File(default=None),
-    ):
+    async def prepare(request: Request, text: str | None, image: UploadFile | None) -> tuple[str | None, bytes | None, str]:
+        """Check the input and take a rate-limit and daily-budget slot. Raises HTTPException before any work starts."""
         text = (text or "").strip()
         has_image = image is not None and bool(image.filename)
         if not text and not has_image:
@@ -110,28 +111,71 @@ def create_app(
             raise HTTPException(429, "Too many checks in a short time. Please wait a minute.", headers={"Retry-After": str(limiter.retry_after(key))})
         if not budget.take():
             raise HTTPException(503, "Tripwire has reached its free daily limit. Please try again tomorrow.")
+        return (text or None), image_bytes, mime
 
+    def failure(exc: BaseException) -> tuple[int, str]:
+        """Map an analysis failure to a status and a message that leaks nothing."""
+        if isinstance(exc, ExtractionError):
+            return 422, str(exc)
+        if isinstance(exc, (LLMError, asyncio.TimeoutError)):
+            log.warning("analysis unavailable: %s", type(exc).__name__)
+            return 503, "The analysis service is busy. Please try again in a minute."
+        log.error("unexpected analysis failure: %s", type(exc).__name__)  # never the message content
+        return 500, "Something went wrong while checking this message."
+
+    async def run_analysis(request: Request, prep: tuple[str | None, bytes | None, str], on_event=None) -> Verdict:
+        text, image_bytes, mime = prep
+        async with slots:
+            return await asyncio.wait_for(
+                analyze(request.app.state.llm, text=text, image=image_bytes, image_mime=mime, tools=tools, on_event=on_event),
+                timeout=settings.analysis_timeout_s,
+            )
+
+    @app.post("/api/analyze", response_model=Verdict)
+    async def analyze_endpoint(request: Request, text: str | None = Form(default=None), image: UploadFile | None = File(default=None)):
+        prep = await prepare(request, text, image)
         started = time.monotonic()
         try:
-            async with slots:
-                verdict = await asyncio.wait_for(
-                    analyze(request.app.state.llm, text=text or None, image=image_bytes, image_mime=mime, tools=tools),
-                    timeout=settings.analysis_timeout_s,
-                )
-        except ExtractionError as exc:
+            verdict = await run_analysis(request, prep)
+        except Exception as exc:  # noqa: BLE001
             budget.refund()
-            raise HTTPException(422, str(exc)) from exc
-        except (LLMError, asyncio.TimeoutError) as exc:
-            budget.refund()
-            log.warning("analysis unavailable: %s", type(exc).__name__)
-            raise HTTPException(503, "The analysis service is busy. Please try again in a minute.") from exc
-        except Exception:  # noqa: BLE001
-            budget.refund()
-            log.exception("unexpected analysis failure")  # no message content is logged
-            raise HTTPException(500, "Something went wrong while checking this message.")
-
-        log.info("analyzed verdict=%s score=%s kind=%s ms=%d", verdict.verdict, verdict.score, "image" if image_bytes else "text", (time.monotonic() - started) * 1000)
+            status, message = failure(exc)
+            raise HTTPException(status, message) from exc
+        log.info("analyzed verdict=%s score=%s kind=%s ms=%d", verdict.verdict, verdict.score, "image" if prep[1] else "text", (time.monotonic() - started) * 1000)
         return verdict
+
+    @app.post("/api/analyze/stream")
+    async def analyze_stream(request: Request, text: str | None = Form(default=None), image: UploadFile | None = File(default=None)):
+        """Same as /api/analyze, but sends one JSON object per line as each check finishes, ending with the result."""
+        prep = await prepare(request, text, image)  # input and limit errors are normal HTTP errors
+        queue: asyncio.Queue[dict | None] = asyncio.Queue()
+
+        async def work() -> None:
+            started = time.monotonic()
+            try:
+                verdict = await run_analysis(request, prep, on_event=queue.put)
+                await queue.put({"type": "result", "verdict": verdict.model_dump(mode="json")})
+                log.info("streamed verdict=%s score=%s kind=%s ms=%d", verdict.verdict, verdict.score, "image" if prep[1] else "text", (time.monotonic() - started) * 1000)
+            except asyncio.CancelledError:  # the visitor closed the page
+                budget.refund()
+                raise
+            except Exception as exc:  # noqa: BLE001
+                budget.refund()
+                status, message = failure(exc)
+                await queue.put({"type": "error", "status": status, "message": message})
+            finally:
+                await queue.put(None)
+
+        task = asyncio.create_task(work())
+
+        async def lines():
+            try:
+                while (item := await queue.get()) is not None:
+                    yield json.dumps(item, ensure_ascii=False) + "\n"
+            finally:
+                task.cancel()
+
+        return StreamingResponse(lines(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException):

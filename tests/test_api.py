@@ -171,7 +171,7 @@ def test_home_page_and_assets_are_served():
         home = c.get("/")
         js = c.get("/static/app.js")
         css = c.get("/static/styles.css")
-    assert home.status_code == 200 and "Is this message a scam?" in home.text
+    assert home.status_code == 200 and "Got a message that feels off?" in home.text
     assert js.status_code == 200 and css.status_code == 200
 
 
@@ -198,3 +198,20 @@ def test_script_never_writes_untrusted_text_as_html():
     js = (Path(__file__).parent.parent / "app" / "static" / "app.js").read_text()
     for banned in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
         assert banned not in js
+
+
+def test_no_logo_or_favicon_assets():
+    from pathlib import Path
+
+    static = Path(__file__).parent.parent / "app" / "static"
+    assert sorted(p.name for p in static.iterdir()) == ["app.js", "index.html", "styles.css"]
+    with make() as c:
+        assert c.get("/favicon.ico").status_code == 204
+        assert 'rel="icon"' not in c.get("/").text
+
+
+def test_report_can_be_copied_downloaded_and_printed_from_the_page():
+    with make() as c:
+        html = c.get("/").text
+    for button_id in ("copy", "download", "print"):
+        assert f'id="{button_id}"' in html
