@@ -175,9 +175,11 @@ class LLMClient:
         try:
             data = resp.json()
             parts_out = data["candidates"][0]["content"]["parts"]
-            # Some models emit "thought" parts first; the answer is the last text part.
+            # An answer can arrive split across several parts; "thought" parts are not part of it.
             texts = [p["text"] for p in parts_out if "text" in p and not p.get("thought")]
-            return texts[-1].strip()
+            if not texts:
+                raise KeyError("no text parts")
+            return "".join(texts).strip()
         except (KeyError, IndexError, ValueError) as exc:
             raise LLMError(f"{model}: unexpected response shape") from exc
 

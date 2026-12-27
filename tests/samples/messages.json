@@ -1,0 +1,12 @@
+[
+  {"id": "bank-sms", "text": "ALERT: Your Chase account is locked. Verify now at https://chase-secure-login.top/verify or call +1 (415) 555-0132 immediately.", "urls": ["https://chase-secure-login.top/verify"], "phones": ["+1 (415) 555-0132"], "emails": []},
+  {"id": "delivery", "text": "USPS: your package is held. Pay the $1.99 fee at usps-redelivery.info/pay to release it.", "urls": ["usps-redelivery.info/pay"], "phones": [], "emails": []},
+  {"id": "short-link", "text": "You won a gift card! Claim: bit.ly/3xYz9Qa before midnight.", "urls": ["bit.ly/3xYz9Qa"], "phones": [], "emails": []},
+  {"id": "ceo-fraud", "text": "Hi, I am in a meeting. Buy 5 Apple gift cards of $100 and send me the codes. Reply to ceo.office@gmail.com. Thanks.", "urls": [], "phones": [], "emails": ["ceo.office@gmail.com"]},
+  {"id": "tech-support", "text": "Microsoft Security: virus detected! Call 1-800-555-0199 now. Do not turn off your computer.", "urls": [], "phones": ["1-800-555-0199"], "emails": []},
+  {"id": "crypto", "text": "Send 0.05 BTC to unlock your withdrawal. Details at www.coin-vault-support.xyz.", "urls": ["www.coin-vault-support.xyz"], "phones": [], "emails": []},
+  {"id": "job-offer", "text": "Earn $500/day from home. Contact hr@remote-jobs-hire.co or WhatsApp +44 7700 900123.", "urls": [], "phones": ["+44 7700 900123"], "emails": ["hr@remote-jobs-hire.co"]},
+  {"id": "legit-mixed", "text": "Your order #12345 shipped. Track it at https://www.amazon.com/progress-tracker. Questions? support@amazon.com.", "urls": ["https://www.amazon.com/progress-tracker"], "phones": [], "emails": ["support@amazon.com"]},
+  {"id": "no-evidence", "text": "Dinner at 7 tonight? e.g. the Italian place, i.e. the usual one.", "urls": [], "phones": [], "emails": []},
+  {"id": "trailing-punct", "text": "Visit (https://example-pay.com/login), then reply.", "urls": ["https://example-pay.com/login"], "phones": [], "emails": []}
+]
