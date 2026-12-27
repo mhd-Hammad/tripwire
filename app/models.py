@@ -24,6 +24,7 @@ class ExtractedClaims(BaseModel):
     emails: list[str] = Field(default_factory=list)
     payment_requests: list[PaymentRequest] = Field(default_factory=list)
     claims: list[str] = Field(default_factory=list)  # key assertions the message makes
+    tactics: list[str] = Field(default_factory=list)  # manipulation tactics the AI reading step noticed (fixed vocabulary)
     qr_urls: list[str] = Field(default_factory=list)  # links read from QR codes in a screenshot
     degraded: bool = False  # True when the model step failed and only pattern matching ran
     model: str | None = None  # which model produced the structured fields

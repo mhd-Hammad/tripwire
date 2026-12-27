@@ -1,0 +1,94 @@
+{
+  "messages": 12,
+  "scams_still_flagged": {
+    "tripwire": 10,
+    "tripwire_noai": 7,
+    "llm_only": 12
+  },
+  "rows": [
+    {
+      "family": "family_impersonation",
+      "tripwire": "suspicious",
+      "tripwire_score": 40,
+      "tripwire_noai": "likely_safe",
+      "llm_only": "scam"
+    },
+    {
+      "family": "subscription_phishing",
+      "tripwire": "suspicious",
+      "tripwire_score": 69,
+      "tripwire_noai": "suspicious",
+      "llm_only": "scam"
+    },
+    {
+      "family": "advance_fee",
+      "tripwire": "scam",
+      "tripwire_score": 70,
+      "tripwire_noai": "likely_safe",
+      "llm_only": "scam"
+    },
+    {
+      "family": "bank_phishing",
+      "tripwire": "scam",
+      "tripwire_score": 90,
+      "tripwire_noai": "scam",
+      "llm_only": "scam"
+    },
+    {
+      "family": "romance",
+      "tripwire": "likely_safe",
+      "tripwire_score": 24,
+      "tripwire_noai": "likely_safe",
+      "llm_only": "scam"
+    },
+    {
+      "family": "task_scam",
+      "tripwire": "scam",
+      "tripwire_score": 72,
+      "tripwire_noai": "suspicious",
+      "llm_only": "scam"
+    },
+    {
+      "family": "renewal_scam",
+      "tripwire": "likely_safe",
+      "tripwire_score": 24,
+      "tripwire_noai": "likely_safe",
+      "llm_only": "scam"
+    },
+    {
+      "family": "government",
+      "tripwire": "suspicious",
+      "tripwire_score": 35,
+      "tripwire_noai": "suspicious",
+      "llm_only": "scam"
+    },
+    {
+      "family": "bank_phishing",
+      "tripwire": "suspicious",
+      "tripwire_score": 48,
+      "tripwire_noai": "likely_safe",
+      "llm_only": "scam"
+    },
+    {
+      "family": "crypto",
+      "tripwire": "scam",
+      "tripwire_score": 83,
+      "tripwire_noai": "suspicious",
+      "llm_only": "scam"
+    },
+    {
+      "family": "account_takeover",
+      "tripwire": "scam",
+      "tripwire_score": 84,
+      "tripwire_noai": "suspicious",
+      "llm_only": "scam"
+    },
+    {
+      "family": "parcel",
+      "tripwire": "suspicious",
+      "tripwire_score": 65,
+      "tripwire_noai": "suspicious",
+      "llm_only": "scam"
+    }
+  ]
+}

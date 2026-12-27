@@ -13,7 +13,17 @@ from dataclasses import dataclass
 from app.models import ExtractedClaims
 from app.pipeline.evidence import Evidence, Signal
 
-_NEG = re.compile(r"(?:do not|don't|dont|never|won't|will not|should not|shouldn't|not)\W+(?:\w+\W+){0,3}$", re.IGNORECASE)
+_NEG = re.compile(r"(?:do not|don't|dont|never|won't|will not|should not|shouldn't|not)\W+(?:(?:ever|really|also|please|ask|you|to|be)\W+){0,3}$", re.IGNORECASE)
+
+
+# "we will never ask you to move money, share your PIN": a warning, even with words in between
+_NEG_ASK = re.compile(r"\b(?:never|do not|don't|dont|won't|will not|should not|shouldn't)\b\W+(?:\w+\W+){0,2}?(?:ask|request|share|give|send|provide|disclose|tell|reveal|enter)\b", re.IGNORECASE)
+
+
+def _warns_against(text: str, start: int) -> bool:
+    """True when the sentence leading up to a match is a warning about the behaviour."""
+    sentence_start = max(text.rfind(ch, 0, start) for ch in ".!?\n") + 1
+    return bool(_NEG.search(text[max(start - 25, 0): start]) or _NEG_ASK.search(text[sentence_start:start]))
 
 
 @dataclass(frozen=True)
@@ -46,8 +56,10 @@ RULES: list[Rule] = [
     _r("pay_crypto", "high", "It asks for payment in cryptocurrency, which cannot be reversed.",
        rf"\b{_PAY_VERB}\b[^.!?\n]{{0,60}}\b{_CRYPTO}\b|\b{_CRYPTO}\b[^.!?\n]{{0,40}}\b(?:wallet|address|atm|deposit|payment)\b"
        r"|\b(?:bc1[a-z0-9]{25,60}|0x[a-f0-9]{40})\b"),
-    _r("pay_wire", "high", "It asks for a wire or money-transfer service payment, which is hard to recover.",
-       r"\b(?:wire (?:transfer|the|money|funds)|western union|moneygram|bank transfer|remittance)\b"),
+    _r("pay_wire_service", "high", "It asks you to pay through a money-transfer service, which is hard to recover.",
+       r"\b(?:western union|moneygram)\b"),
+    _r("pay_wire", "medium", "It asks for a wire or bank transfer, which is hard to recover once sent.",
+       r"\b(?:wire (?:transfer|the|money|funds)|bank transfer|remittance)\b"),
     _r("pay_p2p", "medium", "It asks you to pay a person through a peer-to-peer app.",
        rf"\b(?:send|pay)\b[^.!?\n]{{0,40}}\b(?:zelle|cash ?app|venmo|paypal\.me)\b|\b(?:zelle|cash ?app|venmo)\b[^.!?\n]{{0,30}}\b(?:me|us|to)\b"),
     _r("fee_to_release", "medium", "It asks for a small fee to release a package, prize or account.",
@@ -102,7 +114,7 @@ def check_message_rules(claims: ExtractedClaims) -> Evidence:
 
     for rule in RULES:
         for m in rule.pattern.finditer(haystack):
-            if rule.negatable and _NEG.search(haystack[max(m.start() - 25, 0): m.start()]):
+            if rule.negatable and _warns_against(haystack, m.start()):
                 continue
             if rule.code not in seen:
                 seen.add(rule.code)
