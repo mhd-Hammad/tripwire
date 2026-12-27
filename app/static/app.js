@@ -7,6 +7,7 @@ const EXAMPLES = {
   bank: "ALERT: Your Chase account is locked. Verify now at https://chase-secure-login.top/verify or call +1 (415) 555-0132 immediately.",
   boss: "Hi, I am in a meeting and cannot talk. I need you to buy 5 Apple gift cards of $100 each and send me the codes. Reply to ceo.office@gmail.com. Keep this between us. Thanks.",
   parcel: "USPS: your package is held. Pay the $1.99 redelivery fee at usps-redelivery.info/pay within 24 hours or it will be returned.",
+  short: "FedEx: your parcel is held at customs. Pay the $2.99 release fee within 24 hours to avoid return: https://bit.ly/3",
   order: "Your order #12345 shipped. Track it at https://www.amazon.com/progress-tracker. Questions? support@amazon.com.",
 };
 

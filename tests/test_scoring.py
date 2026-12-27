@@ -130,3 +130,10 @@ def test_scam_verdict_keeps_confidence_even_if_links_were_unreachable():
     failed = [ev("redirects", ok=False, error="x"), ev("message_rules", ("pay_gift_card", "high"))]
     v = score(LINKED, failed)
     assert v.verdict == "scam" and v.confidence != "low"
+
+
+def test_the_same_finding_on_two_links_is_listed_once():
+    a = Evidence(tool="lookalike", target="a", signals=[Signal(code="sender_domain_mismatch", severity="high", message="claims X, link goes to a")])
+    b = Evidence(tool="lookalike", target="b", signals=[Signal(code="sender_domain_mismatch", severity="high", message="claims X, link goes to b")])
+    v = score(LINKED, [a, b])
+    assert [r.code for r in v.reasons] == ["sender_domain_mismatch"]
