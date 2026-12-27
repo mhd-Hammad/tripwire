@@ -281,6 +281,7 @@ function renderResult(v) {
     el("li", {}, el("span", { class: "sev " + r.severity }, SEV_LABEL[r.severity] || r.severity), el("span", {}, r.message))));
   $("no-reasons").hidden = (v.reasons || []).length > 0;
 
+  renderScamType(v.scam_type);
   renderEvidence(v.evidence || []);
   $("report").value = v.explanation ? v.explanation.report_draft : "";
   $("copied").hidden = true;
@@ -288,6 +289,19 @@ function renderResult(v) {
   $("result").hidden = false;
   $("verdict-title").focus();
   $("verdict-card").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderScamType(t) {
+  const box = $("scam-type");
+  box.hidden = !t;
+  if (!t) return;
+  $("scam-type-name").textContent = t.name;
+  $("scam-how").replaceChildren(...t.how_it_works.map((line) => el("li", {}, line)));
+  const art = $("scam-art");
+  art.replaceChildren();
+  const tpl = document.getElementById("art-" + t.id);  // our own static drawing, chosen by a known id
+  if (tpl instanceof HTMLTemplateElement) art.append(tpl.content.cloneNode(true));
+  art.hidden = !(tpl instanceof HTMLTemplateElement);
 }
 
 function kv(rows) {
@@ -361,6 +375,12 @@ function renderEvidence(list) {
   }
 }
 
+function say(msg) {
+  const note = $("copied");
+  note.textContent = msg;
+  note.hidden = false;
+}
+
 /* ---------- wiring ---------- */
 function init() {
   $("tab-text").addEventListener("click", () => setMode("text"));
@@ -401,8 +421,20 @@ function init() {
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("report").value); }
     catch { $("report").select(); document.execCommand("copy"); }
-    $("copied").hidden = false;
+    say("Copied");
   });
+  $("download").addEventListener("click", () => {
+    // built in the browser from text already on the page; nothing is sent anywhere
+    const url = URL.createObjectURL(new Blob([$("report").value], { type: "text/plain;charset=utf-8" }));
+    const a = el("a", { href: url, download: `tripwire-report-${new Date().toISOString().slice(0, 10)}.txt` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    say("Downloaded");
+  });
+  $("print").addEventListener("click", () => window.print());
+  window.addEventListener("beforeprint", () => document.querySelectorAll("#result details").forEach((d) => { d.open = true; }));
   $("tab-text").addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { setMode("image"); $("tab-image").focus(); } });
   $("tab-image").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { setMode("text"); $("tab-text").focus(); } });
 }
