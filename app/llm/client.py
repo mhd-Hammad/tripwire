@@ -12,12 +12,13 @@ from typing import Awaitable, Callable
 
 import httpx
 
-from app.config import DEFAULT_RPM, TEXT_MODELS, VISION_MODELS, Settings
+from app.config import DEFAULT_RPM, Settings
 from app.llm.cache import DiskCache, make_key
 
 log = logging.getLogger("tripwire.llm")
 
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+COOLDOWN_S = 300.0
 
 
 class LLMError(RuntimeError):
@@ -74,6 +75,7 @@ class LLMClient:
         self._clock = clock
         self._rpm = {**DEFAULT_RPM, **(rpm or {})}
         self._limiters: dict[str, _RateLimiter] = {}
+        self._cooldown: dict[str, float] = {}  # model -> time before which it is skipped after repeated 429s
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -107,7 +109,7 @@ class LLMClient:
         json_mode: bool,
         models: tuple[str, ...] | None,
     ) -> LLMResult:
-        chain = models or (VISION_MODELS if images else TEXT_MODELS)
+        chain = models or (self._settings.vision_models if images else self._settings.text_models)
         key = make_key(chain, prompt, images, json_mode)
 
         if self._cache is not None:
@@ -135,11 +137,17 @@ class LLMClient:
         self, model: str, prompt: str, images: list[bytes] | None, image_mime: str, json_mode: bool
     ) -> str:
         attempts = self._settings.max_attempts_per_model
+        if self._clock() < self._cooldown.get(model, 0.0):
+            raise LLMError(f"{model}: cooling down after repeated rate limits")  # skip at once, do not wait and retry
         for attempt in range(1, attempts + 1):
             await self._limiter(model).wait()
             try:
                 return await self._call_once(model, prompt, images, image_mime, json_mode)
             except _Retryable as exc:
+                if str(exc) == "HTTP 429" and attempt >= 2:
+                    # a daily or per-minute quota that retrying will not fix: step aside for a while
+                    self._cooldown[model] = self._clock() + COOLDOWN_S
+                    raise LLMError(f"{model}: rate limited, cooling down") from exc
                 if attempt == attempts:
                     raise LLMError(f"{model}: {exc}") from exc
                 delay = min(2 ** attempt, 20) + random.uniform(0, 0.5)
@@ -150,6 +158,8 @@ class LLMClient:
     async def _call_once(
         self, model: str, prompt: str, images: list[bytes] | None, image_mime: str, json_mode: bool
     ) -> str:
+        if model.startswith("groq:"):
+            return await self._call_groq(model[5:], prompt, images, image_mime, json_mode)
         parts: list[dict] = [{"text": prompt}]
         for img in images or []:
             parts.append({"inline_data": {"mime_type": image_mime, "data": base64.b64encode(img).decode()}})
@@ -182,6 +192,35 @@ class LLMClient:
             return "".join(texts).strip()
         except (KeyError, IndexError, ValueError) as exc:
             raise LLMError(f"{model}: unexpected response shape") from exc
+
+
+    async def _call_groq(self, model: str, prompt: str, images: list[bytes] | None, image_mime: str, json_mode: bool) -> str:
+        if images:
+            raise LLMError(f"groq:{model}: no image support here")
+        body: dict = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2, "max_tokens": 1500}
+        if model.startswith("openai/gpt-oss"):
+            body["reasoning_effort"] = "low"  # keeps the hidden reasoning, and the token bill, small
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
+        try:
+            resp = await self._http.post(
+                f"{self._settings.groq_api_base}/chat/completions",
+                json=body,
+                headers={"Authorization": f"Bearer {self._settings.groq_api_key}"},  # header only, never logged
+            )
+        except httpx.TransportError as exc:
+            raise _Retryable(f"network error: {type(exc).__name__}") from exc
+        if resp.status_code in RETRYABLE_STATUS:
+            raise _Retryable(f"HTTP {resp.status_code}")
+        if resp.status_code != 200:
+            raise LLMError(f"groq:{model}: HTTP {resp.status_code}")
+        try:
+            content = resp.json()["choices"][0]["message"]["content"]
+            if not isinstance(content, str) or not content.strip():
+                raise KeyError("empty content")
+            return content.strip()
+        except (KeyError, IndexError, ValueError) as exc:
+            raise LLMError(f"groq:{model}: unexpected response shape") from exc
 
 
 class _Retryable(Exception):
