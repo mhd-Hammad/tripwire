@@ -159,11 +159,25 @@ def test_forwarded_header_is_ignored_unless_proxy_is_trusted():
         assert post_text(c, headers=h("2.2.2.2")).status_code == 429  # spoofed address did not buy a fresh quota
 
 
-def test_trusted_proxy_uses_the_address_the_proxy_appended():
+def test_trusted_proxy_uses_the_visitor_address_from_the_forwarded_header():
     with make(rate_per_minute=1, trust_proxy=True) as c:
-        assert post_text(c, headers={"X-Forwarded-For": "9.9.9.9, 1.1.1.1"}).status_code == 200
-        assert post_text(c, headers={"X-Forwarded-For": "8.8.8.8, 2.2.2.2"}).status_code == 200  # different real client
-        assert post_text(c, headers={"X-Forwarded-For": "7.7.7.7, 1.1.1.1"}).status_code == 429  # same real client, spoofed prefix
+        assert post_text(c, headers={"X-Forwarded-For": "9.9.9.9, 10.0.0.1"}).status_code == 200
+        assert post_text(c, headers={"X-Forwarded-For": "8.8.8.8, 10.0.0.1"}).status_code == 200  # a different visitor behind the same proxy
+        assert post_text(c, headers={"X-Forwarded-For": "9.9.9.9, 10.0.0.2"}).status_code == 429  # the same visitor again
+
+
+def test_cloudflare_header_wins_because_visitors_cannot_forge_it():
+    with make(rate_per_minute=1, trust_proxy=True) as c:
+        assert post_text(c, headers={"CF-Connecting-IP": "5.5.5.5", "X-Forwarded-For": "1.1.1.1"}).status_code == 200
+        assert post_text(c, headers={"CF-Connecting-IP": "5.5.5.5", "X-Forwarded-For": "2.2.2.2"}).status_code == 429
+
+
+def test_client_address_helper():
+    from app.main import client_address
+
+    assert client_address({"x-forwarded-for": "7.7.7.7, 10.0.0.1"}, "10.0.0.9", True) == "7.7.7.7"
+    assert client_address({"x-forwarded-for": "7.7.7.7"}, "10.0.0.9", False) == "10.0.0.9"  # not trusted: the real peer
+    assert client_address({}, None, True) == "unknown"
 
 
 def test_home_page_and_assets_are_served():
