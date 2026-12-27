@@ -165,3 +165,23 @@ button { font: inherit; }
 .foot { color: var(--muted); font-size: .8rem; padding: 28px 22px 44px; }
 summary { list-style-position: inside; }
 summary h3 { display: inline; }
+
+.scamtype { display: grid; grid-template-columns: 110px 1fr; gap: 22px; align-items: start; margin: 0 0 16px; }
+.scamtype h3 { display: block; font: 700 1.4rem/1.25 var(--serif); margin: 0 0 8px; }
+.scam-art { background: var(--accent-soft); border-radius: 18px; padding: 12px; }
+.scam-art svg { width: 100%; height: auto; display: block; }
+.how-list { margin: 0 0 8px; padding-left: 20px; }
+.how-list li { margin: 6px 0; }
+.a-stroke { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.a-fill { fill: var(--accent); } .a-soft { fill: var(--line); } .a-bad { fill: var(--scam); } .a-white { fill: var(--surface); }
+.a-bad-stroke { fill: none; stroke: var(--scam); stroke-width: 3.5; stroke-linecap: round; }
+@media (max-width: 560px) { .scamtype { grid-template-columns: 1fr; } .scam-art { max-width: 120px; } }
+
+@media print {
+  :root { --bg: #fff; --surface: #fff; --text: #000; --ink: #000; --muted: #444; --line: #bbb; }
+  .nav, .foot, #landing, #loading, #again, .actions, #error, .meter, .hint, summary::marker { display: none !important; }
+  body { background: #fff; font-size: 12pt; }
+  .card, .case { break-inside: avoid; border-color: #999; background: #fff !important; }
+  .two { grid-template-columns: 1fr 1fr; }
+  #report { border: 1px solid #999; background: #fff; color: #000; height: auto; min-height: 14em; }
+}

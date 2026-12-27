@@ -15,7 +15,17 @@ const VERDICTS = {
   suspicious: { label: "Be careful", title: "This message looks suspicious", cls: "suspicious" },
   likely_safe: { label: "Nothing alarming found", title: "No clear signs of a scam", cls: "likely_safe" },
 };
-const TOOL_NAMES = { redirects: "Where the link goes", domain_age: "How old the website is", tls: "Security certificate", lookalike: "Fake brand check", message_rules: "Scam wording" };
+const TOOL_NAMES = { qr: "QR code", redirects: "Where the link goes", domain_age: "How old the website is", tls: "Security certificate", lookalike: "Fake brand check", message_rules: "Scam wording" };
+const ERROR_TEXT = {
+  dns_failed: "the website name does not exist",
+  no_rdap_data: "no registration data is available for it",
+  timeout: "it took too long to answer",
+  ConnectError: "a connection could not be made",
+  ConnectTimeout: "the connection timed out",
+  not_a_domain: "it is a raw number address, not a website name",
+  private_target: "it points to a private address",
+};
+const errorText = (code) => ERROR_TEXT[code] || "the check did not complete";
 const SEV_LABEL = { high: "High", medium: "Medium", low: "Low", info: "Info" };
 
 const $ = (id) => document.getElementById(id);
@@ -76,6 +86,7 @@ function hideError() { $("error").hidden = true; }
 
 /* ---------- live investigation ---------- */
 const LIVE_TITLES = {
+  qr: "Reading QR codes in the screenshot",
   redirects: "Following the link",
   domain_age: "Checking how old the website is",
   tls: "Checking the security certificate",
@@ -131,6 +142,9 @@ function summarize(e) {
     case "lookalike":
       if (first) return first;
       return d.official_brand ? `This is a real ${d.official_brand} website name.` : "No imitation of a known brand found.";
+    case "qr":
+      if (d.urls && d.urls.length) return `Found ${d.urls.length} QR code link${d.urls.length > 1 ? "s" : ""}: ${d.urls.map(shortTarget).join(", ")}`;
+      return d.count ? "The QR code does not contain a web link." : "No QR code found.";
     case "message_rules": {
       const n = (d.matches || []).length;
       return n ? `${n} scam pattern${n > 1 ? "s" : ""} found in the wording.` : "No scam patterns found in the wording.";
@@ -161,7 +175,7 @@ function onLiveEvent(ev) {
     if (r) liveFinish(r, ev.degraded ? "unknown" : "ok", ev.degraded ? "Partly" : "Done", found + (ev.sender ? ` Claims to be from ${ev.sender}.` : ""));
   } else if (ev.type === "check") {
     const key = `check:${ev.tool}:${ev.target}`;
-    const title = (LIVE_TITLES[ev.tool] || ev.tool) + (ev.tool === "message_rules" ? "" : ": " + shortTarget(ev.target));
+    const title = (LIVE_TITLES[ev.tool] || ev.tool) + (ev.tool === "message_rules" || ev.tool === "qr" ? "" : ": " + shortTarget(ev.target));
     if (ev.status === "running") {
       liveItem(key, title, "Checking…");
     } else {
@@ -170,7 +184,7 @@ function onLiveEvent(ev) {
       const unknown = !e.ok && e.tool !== "message_rules";
       const flagged = (e.signals || []).some((s) => s.severity === "high" || s.severity === "medium");
       liveFinish(item, unknown ? "unknown" : flagged ? "flag" : "ok", unknown ? "Could not check" : flagged ? "Warning" : "Looks fine",
-        unknown ? ((e.signals && e.signals[0] && e.signals[0].message) || "Could not be checked. Unknown is never treated as safe.") : summarize(e));
+        unknown ? ((e.signals && e.signals[0] && e.signals[0].message) || "Could not be checked: " + errorText(e.error) + ". Unknown is never treated as safe.") : summarize(e));
     }
   }
 }
@@ -267,6 +281,7 @@ function renderResult(v) {
     el("li", {}, el("span", { class: "sev " + r.severity }, SEV_LABEL[r.severity] || r.severity), el("span", {}, r.message))));
   $("no-reasons").hidden = (v.reasons || []).length > 0;
 
+  renderScamType(v.scam_type);
   renderEvidence(v.evidence || []);
   $("report").value = v.explanation ? v.explanation.report_draft : "";
   $("copied").hidden = true;
@@ -276,11 +291,24 @@ function renderResult(v) {
   $("verdict-card").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function renderScamType(t) {
+  const box = $("scam-type");
+  box.hidden = !t;
+  if (!t) return;
+  $("scam-type-name").textContent = t.name;
+  $("scam-how").replaceChildren(...t.how_it_works.map((line) => el("li", {}, line)));
+  const art = $("scam-art");
+  art.replaceChildren();
+  const tpl = document.getElementById("art-" + t.id);  // our own static drawing, chosen by a known id
+  if (tpl instanceof HTMLTemplateElement) art.append(tpl.content.cloneNode(true));
+  art.hidden = !(tpl instanceof HTMLTemplateElement);
+}
+
 function kv(rows) {
   const dl = el("dl", { class: "kv" });
   for (const [k, v] of rows) {
     if (v === null || v === undefined || v === "") continue;
-    dl.append(el("dt", {}, k), el("dd", {}, v));
+    dl.append(el("dt", {}, k), el("dd", {}, ...(Array.isArray(v) ? v : [v])));
   }
   return dl;
 }
@@ -321,6 +349,8 @@ function evidenceDetails(e) {
         ["Looks like", d.brands_imitated && d.brands_imitated.length ? d.brands_imitated.join(", ") : null],
         ["Official site of", d.official_brand],
       ]);
+    case "qr":
+      return kv([["QR codes found", String(d.count ?? 0)], ["Links inside", d.urls && d.urls.length ? d.urls.map((u) => code(u)) : null]]);
     case "message_rules":
       return kv((d.matches || []).map((m) => [m.code.replaceAll("_", " "), code("…" + m.excerpt + "…")]));
     default:
@@ -338,11 +368,17 @@ function renderEvidence(list) {
     const pill = unknown ? "Could not check" : flagged ? "Warning" : "Looks fine";
     const item = el("li", { class: "tl " + (state === "ok" ? "" : state) },
       el("h4", {}, TOOL_NAMES[e.tool] || e.tool, el("span", { class: "pill" }, pill)));
-    if (unknown) item.append(el("p", { class: "finding" }, "Could not be checked (" + (e.error || "unknown reason") + "). Unknown is never treated as safe."));
+    if (unknown) item.append(el("p", { class: "finding" }, "Could not be checked: " + errorText(e.error) + ". Unknown is never treated as safe."));
     item.append(evidenceDetails(e));
     for (const s of e.signals || []) item.append(el("p", { class: "finding" }, (SEV_LABEL[s.severity] || s.severity) + ": " + s.message));
     box.append(item);
   }
+}
+
+function say(msg) {
+  const note = $("copied");
+  note.textContent = msg;
+  note.hidden = false;
 }
 
 /* ---------- wiring ---------- */
@@ -385,8 +421,20 @@ function init() {
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("report").value); }
     catch { $("report").select(); document.execCommand("copy"); }
-    $("copied").hidden = false;
+    say("Copied");
   });
+  $("download").addEventListener("click", () => {
+    // built in the browser from text already on the page; nothing is sent anywhere
+    const url = URL.createObjectURL(new Blob([$("report").value], { type: "text/plain;charset=utf-8" }));
+    const a = el("a", { href: url, download: `tripwire-report-${new Date().toISOString().slice(0, 10)}.txt` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    say("Downloaded");
+  });
+  $("print").addEventListener("click", () => window.print());
+  window.addEventListener("beforeprint", () => document.querySelectorAll("#result details").forEach((d) => { d.open = true; }));
   $("tab-text").addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { setMode("image"); $("tab-image").focus(); } });
   $("tab-image").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { setMode("text"); $("tab-text").focus(); } });
 }

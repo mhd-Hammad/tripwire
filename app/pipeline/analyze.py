@@ -13,10 +13,12 @@ from app.models import ExtractedClaims, Verdict
 from app.pipeline.domain_age import check_domain_age
 from app.pipeline.evidence import Evidence
 from app.pipeline.explainer import explain
-from app.pipeline.extractor import extract
+from app.pipeline.extractor import ExtractionError, extract
 from app.pipeline.lookalike import check_lookalike
 from app.pipeline.message_rules import check_message_rules
+from app.pipeline.qr import read_qr_codes
 from app.pipeline.redirects import trace_redirects
+from app.pipeline.scam_types import classify, signal_codes
 from app.pipeline.scoring import score
 from app.pipeline.tls_check import check_tls
 from app.pipeline.urlutil import hostname_of, is_ip_literal, normalize_url, registered_domain
@@ -108,7 +110,22 @@ async def analyze(
     tools = tools or Tools()
     emit = on_event or _noop
     await emit({"type": "stage", "stage": "reading"})
-    claims: ExtractedClaims = await extract(client, text=text, image=image, image_mime=image_mime)
+
+    qr_evidence: Evidence | None = None
+    if image:
+        # local and fast, so it runs first; a screenshot may be nothing but a QR code
+        qr_evidence = await _guard("qr", "screenshot", read_qr_codes(image), emit)
+    qr_urls: list[str] = list(qr_evidence.data.get("urls", [])) if qr_evidence else []
+
+    try:
+        claims: ExtractedClaims = await extract(client, text=text, image=image, image_mime=image_mime)
+    except ExtractionError:
+        if not qr_urls:
+            raise
+        claims = ExtractedClaims(claims=["The screenshot contains a QR code and no readable text."])
+    if qr_urls:
+        claims.urls = qr_urls + [u for u in claims.urls if u.lower() not in {q.lower() for q in qr_urls}]
+        claims.qr_urls = qr_urls
     await emit({
         "type": "claims", "links": len(claims.urls[:MAX_URLS]), "phones": len(claims.phone_numbers),
         "emails": len(claims.emails), "sender": claims.claimed_sender, "language": claims.language,
@@ -120,7 +137,7 @@ async def analyze(
     claimed = [claims.claimed_sender] if claims.claimed_sender else []
     per_url = await asyncio.gather(*(_investigate_url(u, claimed, tools, emit) for u in urls))
 
-    evidence: list[Evidence] = [e for group in per_url for e in group]
+    evidence: list[Evidence] = ([qr_evidence] if qr_evidence else []) + [e for group in per_url for e in group]
     for addr in claims.emails:
         domain = addr.rsplit("@", 1)[-1].lower()
         if domain not in _FREE_MAIL:
@@ -130,6 +147,8 @@ async def analyze(
     evidence.append(await _instant("message_rules", "message", check_message_rules(claims), emit))
     await emit({"type": "stage", "stage": "scoring"})
     verdict = score(claims, evidence)
+    if verdict.verdict != "likely_safe":
+        verdict.scam_type = classify(signal_codes(evidence, {r.code for r in verdict.reasons}), claims)
     if with_explanation:
         await emit({"type": "stage", "stage": "explaining"})
         verdict.explanation = await explain(client, verdict)
