@@ -375,6 +375,12 @@ function renderEvidence(list) {
   }
 }
 
+function say(msg) {
+  const note = $("copied");
+  note.textContent = msg;
+  note.hidden = false;
+}
+
 /* ---------- wiring ---------- */
 function init() {
   $("tab-text").addEventListener("click", () => setMode("text"));
@@ -415,8 +421,20 @@ function init() {
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("report").value); }
     catch { $("report").select(); document.execCommand("copy"); }
-    $("copied").hidden = false;
+    say("Copied");
   });
+  $("download").addEventListener("click", () => {
+    // built in the browser from text already on the page; nothing is sent anywhere
+    const url = URL.createObjectURL(new Blob([$("report").value], { type: "text/plain;charset=utf-8" }));
+    const a = el("a", { href: url, download: `tripwire-report-${new Date().toISOString().slice(0, 10)}.txt` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    say("Downloaded");
+  });
+  $("print").addEventListener("click", () => window.print());
+  window.addEventListener("beforeprint", () => document.querySelectorAll("#result details").forEach((d) => { d.open = true; }));
   $("tab-text").addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { setMode("image"); $("tab-image").focus(); } });
   $("tab-image").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { setMode("text"); $("tab-text").focus(); } });
 }

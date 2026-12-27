@@ -208,3 +208,10 @@ def test_no_logo_or_favicon_assets():
     with make() as c:
         assert c.get("/favicon.ico").status_code == 204
         assert 'rel="icon"' not in c.get("/").text
+
+
+def test_report_can_be_copied_downloaded_and_printed_from_the_page():
+    with make() as c:
+        html = c.get("/").text
+    for button_id in ("copy", "download", "print"):
+        assert f'id="{button_id}"' in html
