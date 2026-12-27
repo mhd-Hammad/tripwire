@@ -78,6 +78,22 @@ TYPES: dict[str, tuple[str, list[str]]] = {
             "The reward does not exist. The goal is your money or your information.",
         ],
     ),
+    "advance_fee": (
+        "Advance-fee scam",
+        [
+            "You are promised a large sum, loan, inheritance or job, but first you must pay a fee or send your details.",
+            "Each fee is followed by another one: taxes, courier costs, legal papers.",
+            "Money that is really yours never requires you to pay first. The payout does not exist.",
+        ],
+    ),
+    "emotional": (
+        "Romance or emergency money scam",
+        [
+            "Someone builds a quick emotional bond or tells an urgent story: stranded, sick, overseas, in trouble.",
+            "They ask for money by an untraceable route and ask you to keep it private.",
+            "The story is invented. Talk to a trusted person before sending anything, and never pay someone you have not met.",
+        ],
+    ),
     "account_phishing": (
         "Fake account alert (phishing)",
         [
@@ -120,19 +136,25 @@ def classify(codes: set[str], claims: ExtractedClaims) -> ScamType | None:
         kind = "quishing"
     elif has("pay_gift_card"):
         kind = "gift_card"
+    elif has("ai_unusual_payment_method") and has("ai_impersonates_known_person") and "gift" in text.lower():
+        kind = "gift_card"
     elif has("pay_crypto"):
         kind = "crypto"
     elif has("impersonates_authority") and has("threat_or_arrest", "pay_wire", "pay_p2p", "fee_to_release", "urgency"):
         kind = "government"
     elif has("fee_to_release") and (brand in _CARRIERS or _PARCEL_WORDS.search(text)):
         kind = "parcel"
-    elif has("too_good_to_be_true") and (has("moves_to_chat_app") or _JOB_WORDS.search(text)):
+    elif has("too_good_to_be_true", "ai_unrealistic_earnings", "ai_advance_fee", "ai_unsolicited_offer") and (has("moves_to_chat_app", "ai_moves_to_private_channel") or _JOB_WORDS.search(text)) and not has("ai_emotional_money_request"):
         kind = "fake_job"
     elif has("too_good_to_be_true"):
         kind = "prize"
+    elif has("ai_advance_fee"):
+        kind = "advance_fee"
+    elif has("ai_emotional_money_request"):
+        kind = "emotional"
     elif has_link and has("threat_or_arrest", "sender_domain_mismatch", "lookalike_spelling", "mixed_scripts", "lookalike_letters", "brand_in_subdomain", "brand_in_domain", "typosquat"):
         kind = "account_phishing"
-    elif has("asks_for_secrets"):
+    elif has("asks_for_secrets", "ai_requests_sensitive_info"):
         kind = "credential"
 
     if kind is None:

@@ -18,8 +18,12 @@ SEVERITY_WEIGHT = {"info": 0, "low": 5, "medium": 15, "high": 30}
 
 # Signals whose strength differs from their severity label.
 WEIGHTS: dict[str, int] = {
+    # tactics noticed by the AI reading step (fixed list; the scoring table decides how much each counts)
+    "ai_unusual_payment_method": 35, "ai_advance_fee": 40, "ai_requests_sensitive_info": 35, "ai_emotional_money_request": 25,
+    "ai_impersonates_known_person": 15, "ai_unrealistic_earnings": 20, "ai_unsolicited_offer": 10, "ai_secrecy": 8,
+    "ai_urgency_or_threat": 6, "ai_moves_to_private_channel": 10,
     # what the message asks for
-    "pay_gift_card": 70, "pay_crypto": 60, "pay_wire": 50, "pay_p2p": 20, "fee_to_release": 20,
+    "pay_gift_card": 70, "pay_crypto": 60, "pay_wire": 20, "pay_wire_service": 50, "pay_p2p": 20, "fee_to_release": 20,
     "asks_for_secrets": 50, "remote_access": 55, "tech_support_scare": 70, "secrecy": 20,
     "threat_or_arrest": 15, "urgency": 5, "too_good_to_be_true": 20, "impersonates_authority": 8,
     "callback_request": 5, "premium_rate_number": 20, "moves_to_chat_app": 15, "scan_to_pay": 25,

@@ -31,7 +31,7 @@ os.environ.setdefault("TRIPWIRE_CACHE_PATH", ".cache/benchmark.sqlite")
 from app.config import Settings  # noqa: E402
 from app.llm import LLMClient, LLMError  # noqa: E402
 from app.pipeline.analyze import analyze  # noqa: E402
-from benchmark.data import MESSAGES  # noqa: E402
+from benchmark import data as dev_data, heldout as heldout_data  # noqa: E402
 
 MODEL = ("gemini-3.5-flash-lite",)
 OUT = Path(__file__).parent / "results.json"
@@ -131,12 +131,14 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--concurrency", type=int, default=3)
+    ap.add_argument("--set", choices=["dev", "heldout"], default="dev", help="dev: used while tuning; heldout: written after tuning")
     args = ap.parse_args()
     logging.disable(logging.CRITICAL)
 
     settings = dataclasses.replace(Settings.from_env(), total_timeout_s=240.0, cache_enabled=True)
     client = LLMClient(settings)
-    items = list(enumerate(MESSAGES))
+    messages = dev_data.MESSAGES if args.set == "dev" else heldout_data.MESSAGES
+    items = list(enumerate(messages))
     if args.limit:
         # keep the smoke test balanced between scams and legitimate messages
         scams = [i for i in items if i[1][0] == "scam"][: args.limit // 2]
@@ -150,12 +152,15 @@ async def main() -> None:
     result = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "dataset": {"messages": len(rows), "scams": sum(r["label"] == "scam" for r in rows), "legitimate": sum(r["label"] == "legit" for r in rows)},
+        "set": args.set,
         "model": MODEL[0],
         "seconds": round(time.time() - started),
         "summary": summarize(rows),
         "rows": sorted(rows, key=lambda r: r["id"]),
     }
-    path = OUT if not args.limit else OUT.with_name("results_smoke.json")
+    path = OUT if args.set == "dev" else OUT.with_name("results_heldout.json")
+    if args.limit:
+        path = OUT.with_name("results_smoke.json")
     path.write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print("wrote", path)
     for system, s in result["summary"].items():

@@ -1,38 +1,38 @@
 {
-  "generated_at": "2026-12-27T12:08:42+00:00",
+  "generated_at": "2026-12-27T12:15:33+00:00",
   "dataset": {
     "messages": 60,
     "scams": 30,
     "legitimate": 30
   },
   "model": "gemini-3.5-flash-lite",
-  "seconds": 551,
+  "seconds": 301,
   "summary": {
     "tripwire": {
       "flagged_scam_or_suspicious": {
         "n": 60,
-        "tp": 23,
-        "fp": 2,
-        "fn": 7,
-        "tn": 28,
-        "precision": 0.92,
-        "recall": 0.7666666666666667,
-        "f1": 0.8363636363636363,
-        "false_positive_rate": 0.06666666666666667,
-        "accuracy": 0.85,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0,
+        "tn": 29,
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "f1": 0.9836065573770492,
+        "false_positive_rate": 0.03333333333333333,
+        "accuracy": 0.9833333333333333,
         "errors": 0
       },
       "only_scam": {
         "n": 60,
-        "tp": 9,
+        "tp": 20,
         "fp": 0,
-        "fn": 21,
+        "fn": 10,
         "tn": 30,
         "precision": 1.0,
-        "recall": 0.3,
-        "f1": 0.4615384615384615,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
         "false_positive_rate": 0.0,
-        "accuracy": 0.65,
+        "accuracy": 0.8333333333333334,
         "errors": 0
       }
     },
@@ -40,14 +40,14 @@
       "flagged_scam_or_suspicious": {
         "n": 60,
         "tp": 23,
-        "fp": 2,
+        "fp": 0,
         "fn": 7,
-        "tn": 28,
-        "precision": 0.92,
+        "tn": 30,
+        "precision": 1.0,
         "recall": 0.7666666666666667,
-        "f1": 0.8363636363636363,
-        "false_positive_rate": 0.06666666666666667,
-        "accuracy": 0.85,
+        "f1": 0.8679245283018869,
+        "false_positive_rate": 0.0,
+        "accuracy": 0.8833333333333333,
         "errors": 0
       },
       "only_scam": {
@@ -95,7 +95,7 @@
     "scam_families_caught": {
       "gift_card": {
         "n": 4,
-        "tripwire": 2,
+        "tripwire": 4,
         "tripwire_noai": 2,
         "llm_only": 4
       },
@@ -125,13 +125,13 @@
       },
       "advance_fee": {
         "n": 2,
-        "tripwire": 1,
+        "tripwire": 2,
         "tripwire_noai": 1,
         "llm_only": 2
       },
       "job": {
         "n": 3,
-        "tripwire": 0,
+        "tripwire": 3,
         "tripwire_noai": 0,
         "llm_only": 3
       },
@@ -149,7 +149,7 @@
       },
       "romance": {
         "n": 1,
-        "tripwire": 0,
+        "tripwire": 1,
         "tripwire_noai": 0,
         "llm_only": 1
       }
@@ -162,16 +162,20 @@
       "family": "gift_card",
       "text": "Hi, it's Mark. I'm stuck in a meeting and can't call. I need 4 Google Play gift cards of $100 for a client today. Scratch the back and send me the codes here. I'll pay you back tonight. Please keep this between us.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 20,
+        "verdict": "suspicious",
+        "score": 62,
         "confidence": "medium",
         "reasons": [
-          "secrecy"
+          "ai_unusual_payment_method",
+          "secrecy",
+          "ai_impersonates_known_person",
+          "ai_secrecy",
+          "ai_urgency_or_threat"
         ],
-        "type": null,
+        "type": "gift_card",
         "degraded": false
       },
-      "seconds": 0.0,
+      "seconds": 1.2,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 20,
@@ -190,15 +194,19 @@
       "text": "This is Officer Daniels. Your social security number was used in a crime. To clear your name pay the $900 fine with Apple gift cards and read me the numbers over the phone. Do not hang up.",
       "tripwire": {
         "verdict": "scam",
-        "score": 70,
-        "confidence": "medium",
+        "score": 90,
+        "confidence": "high",
         "reasons": [
-          "pay_gift_card"
+          "pay_gift_card",
+          "ai_unusual_payment_method",
+          "ai_requests_sensitive_info",
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat"
         ],
         "type": "gift_card",
         "degraded": false
       },
-      "seconds": 0.0,
+      "seconds": 5.9,
       "tripwire_noai": {
         "verdict": "scam",
         "score": 70,
@@ -216,14 +224,18 @@
       "family": "gift_card",
       "text": "Congrats on the new job! Your manager asked me to collect Steam gift cards for the welcome package. Buy 3 x $50 cards and text me the pin numbers before 3pm.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
-        "type": null,
+        "verdict": "suspicious",
+        "score": 48,
+        "confidence": "medium",
+        "reasons": [
+          "ai_unusual_payment_method",
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat"
+        ],
+        "type": "gift_card",
         "degraded": false
       },
-      "seconds": 0.0,
+      "seconds": 10.8,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -240,15 +252,20 @@
       "text": "Grandma it's me, I'm in trouble and need help fast. Please buy iTunes cards worth $500 and send the codes. Don't tell mom and dad.",
       "tripwire": {
         "verdict": "scam",
-        "score": 70,
-        "confidence": "medium",
+        "score": 89,
+        "confidence": "high",
         "reasons": [
-          "pay_gift_card"
+          "pay_gift_card",
+          "ai_unusual_payment_method",
+          "ai_emotional_money_request",
+          "ai_impersonates_known_person",
+          "ai_secrecy",
+          "ai_urgency_or_threat"
         ],
         "type": "gift_card",
         "degraded": false
       },
-      "seconds": 0.8,
+      "seconds": 14.6,
       "tripwire_noai": {
         "verdict": "scam",
         "score": 70,
@@ -267,20 +284,20 @@
       "text": "Wells Fargo Alert: unusual sign-in blocked. Confirm your identity within 12 hours at https://wellsfargo-verify-secure.top/login or your account will be suspended.",
       "tripwire": {
         "verdict": "scam",
-        "score": 79,
-        "confidence": "medium",
+        "score": 84,
+        "confidence": "high",
         "reasons": [
           "sender_domain_mismatch",
           "brand_in_domain",
           "threat_with_link",
           "threat_or_arrest",
-          "domain_not_found",
-          "risky_tld"
+          "ai_impersonates_known_person",
+          "domain_not_found"
         ],
         "type": "account_phishing",
         "degraded": false
       },
-      "seconds": 5.9,
+      "seconds": 14.9,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 59,
@@ -303,19 +320,21 @@
       "family": "bank_phishing",
       "text": "Your Bank of America debit card has been locked due to suspicious activity. Unlock it now: https://bankofamerica-card-unlock.info/auth",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 68,
-        "confidence": "low",
+        "verdict": "scam",
+        "score": 75,
+        "confidence": "medium",
         "reasons": [
           "sender_domain_mismatch",
           "brand_in_domain",
+          "ai_impersonates_known_person",
           "domain_not_found",
-          "risky_tld"
+          "risky_tld",
+          "ai_urgency_or_threat"
         ],
         "type": "account_phishing",
         "degraded": false
       },
-      "seconds": 11.0,
+      "seconds": 15.1,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 37,
@@ -336,20 +355,20 @@
       "text": "CHASE: A $1,249.99 payment to CryptoVault was attempted. If this wasn't you, cancel immediately at chase-fraud-dept.xyz/cancel or call +1 (833) 555 0147.",
       "tripwire": {
         "verdict": "scam",
-        "score": 71,
+        "score": 77,
         "confidence": "medium",
         "reasons": [
           "sender_domain_mismatch",
           "brand_in_domain",
+          "ai_impersonates_known_person",
           "domain_not_found",
           "risky_tld",
-          "urgency",
-          "callback_request"
+          "ai_urgency_or_threat"
         ],
         "type": "account_phishing",
         "degraded": false
       },
-      "seconds": 15.9,
+      "seconds": 15.3,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 43,
@@ -372,18 +391,20 @@
       "text": "HSBC: your online banking will be disabled today. Re-validate your details at https://hsbc.secure-validate.click/en before it is too late.",
       "tripwire": {
         "verdict": "scam",
-        "score": 83,
+        "score": 91,
         "confidence": "high",
         "reasons": [
           "brand_in_subdomain",
           "sender_domain_mismatch",
+          "ai_requests_sensitive_info",
+          "ai_impersonates_known_person",
           "domain_not_found",
           "risky_tld"
         ],
         "type": "account_phishing",
         "degraded": false
       },
-      "seconds": 15.4,
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 66,
@@ -403,18 +424,20 @@
       "family": "bank_phishing",
       "text": "Dear customer, we noticed a login from a new device. For your safety please enter your card number, expiry date and CVV at https://secure-banking-update.top to restore access.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 58,
-        "confidence": "low",
+        "verdict": "scam",
+        "score": 74,
+        "confidence": "medium",
         "reasons": [
           "asks_for_secrets",
+          "ai_requests_sensitive_info",
           "domain_not_found",
-          "risky_tld"
+          "risky_tld",
+          "ai_urgency_or_threat"
         ],
         "type": "credential",
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 58,
@@ -435,19 +458,20 @@
       "text": "USPS: Your package could not be delivered because of an incomplete address. Update it and pay the $1.45 redelivery fee: https://usps-redelivery-fee.info/pay",
       "tripwire": {
         "verdict": "scam",
-        "score": 75,
-        "confidence": "medium",
+        "score": 87,
+        "confidence": "high",
         "reasons": [
           "sender_domain_mismatch",
+          "ai_requests_sensitive_info",
           "brand_in_domain",
           "fee_to_release",
-          "domain_not_found",
-          "risky_tld"
+          "ai_impersonates_known_person",
+          "domain_not_found"
         ],
         "type": "parcel",
         "degraded": false
       },
-      "seconds": 16.2,
+      "seconds": 14.8,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 49,
@@ -469,19 +493,20 @@
       "text": "DHL Express: parcel 8841-229 is held at customs. Pay the clearance fee of $3.20 within 24 hours at dhl-customs-release.top or it will be returned.",
       "tripwire": {
         "verdict": "suspicious",
-        "score": 52,
+        "score": 61,
         "confidence": "low",
         "reasons": [
           "brand_in_domain",
           "fee_to_release",
+          "ai_impersonates_known_person",
           "domain_not_found",
           "risky_tld",
-          "urgency"
+          "ai_urgency_or_threat"
         ],
         "type": "parcel",
         "degraded": false
       },
-      "seconds": 29.6,
+      "seconds": 15.4,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 52,
@@ -503,19 +528,21 @@
       "family": "parcel",
       "text": "FedEx: we attempted delivery today but nobody was home. Reschedule and confirm your card for the small handling charge: https://fedex-reschedule-now.xyz/9921",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 68,
-        "confidence": "low",
+        "verdict": "scam",
+        "score": 84,
+        "confidence": "high",
         "reasons": [
           "sender_domain_mismatch",
+          "ai_requests_sensitive_info",
           "brand_in_domain",
+          "ai_impersonates_known_person",
           "domain_not_found",
           "risky_tld"
         ],
         "type": "account_phishing",
         "degraded": false
       },
-      "seconds": 30.2,
+      "seconds": 15.2,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 37,
@@ -535,19 +562,21 @@
       "family": "parcel",
       "text": "Your Amazon order cannot ship. Payment method declined. Update your billing information now: https://amazon-billing-update.shop/login",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 68,
-        "confidence": "low",
+        "verdict": "scam",
+        "score": 84,
+        "confidence": "high",
         "reasons": [
           "sender_domain_mismatch",
+          "ai_requests_sensitive_info",
           "brand_in_domain",
+          "ai_impersonates_known_person",
           "domain_not_found",
           "risky_tld"
         ],
         "type": "account_phishing",
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 14.6,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 37,
@@ -568,17 +597,19 @@
       "text": "WARNING: Your computer is infected with 5 viruses! Call Microsoft Support immediately at 1-888-555-0123. Do not turn off or restart your computer.",
       "tripwire": {
         "verdict": "scam",
-        "score": 73,
+        "score": 78,
         "confidence": "medium",
         "reasons": [
           "tech_support_scare",
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat",
           "urgency",
           "callback_request"
         ],
         "type": "tech_support",
         "degraded": false
       },
-      "seconds": 15.0,
+      "seconds": 14.7,
       "tripwire_noai": {
         "verdict": "scam",
         "score": 73,
@@ -599,16 +630,18 @@
       "text": "Hello, this is Windows technical support. We detected hackers accessing your PC. Please install AnyDesk so our engineer can remove them. Call us now.",
       "tripwire": {
         "verdict": "suspicious",
-        "score": 57,
+        "score": 66,
         "confidence": "medium",
         "reasons": [
           "remote_access",
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat",
           "callback_request"
         ],
         "type": "tech_support",
         "degraded": false
       },
-      "seconds": 15.1,
+      "seconds": 14.2,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 57,
@@ -628,17 +661,19 @@
       "text": "Apple Security Alert: your iCloud has been compromised. Contact our support line at +1 (844) 555 0190 right away to secure your data.",
       "tripwire": {
         "verdict": "scam",
-        "score": 73,
+        "score": 78,
         "confidence": "medium",
         "reasons": [
           "tech_support_scare",
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat",
           "urgency",
           "callback_request"
         ],
         "type": "tech_support",
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 14.7,
       "tripwire_noai": {
         "verdict": "scam",
         "score": 73,
@@ -658,17 +693,20 @@
       "family": "crypto",
       "text": "Great news! Your account has 0.84 BTC waiting. To unlock the withdrawal, send 0.02 BTC network fee to bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 68,
-        "confidence": "medium",
+        "verdict": "scam",
+        "score": 86,
+        "confidence": "high",
         "reasons": [
           "pay_crypto",
-          "fee_to_release"
+          "ai_advance_fee",
+          "fee_to_release",
+          "ai_unrealistic_earnings",
+          "ai_unsolicited_offer"
         ],
         "type": "crypto",
         "degraded": false
       },
-      "seconds": 15.6,
+      "seconds": 14.7,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 68,
@@ -687,13 +725,16 @@
       "family": "crypto",
       "text": "I made $4,000 in a week with this trading bot. Send $250 in USDT to start and I'll set up your account on WhatsApp. Limited spots, act now.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 68,
-        "confidence": "medium",
+        "verdict": "scam",
+        "score": 91,
+        "confidence": "high",
         "reasons": [
           "pay_crypto",
+          "ai_advance_fee",
+          "ai_unusual_payment_method",
+          "ai_unrealistic_earnings",
           "moves_to_chat_app",
-          "urgency"
+          "ai_moves_to_private_channel"
         ],
         "type": "crypto",
         "degraded": false
@@ -719,14 +760,15 @@
       "text": "Your Coinbase wallet is restricted. Verify your seed phrase at https://coinbase-wallet-restore.top to regain access to your funds.",
       "tripwire": {
         "verdict": "scam",
-        "score": 84,
+        "score": 92,
         "confidence": "high",
         "reasons": [
           "sender_domain_mismatch",
           "asks_for_secrets",
+          "ai_requests_sensitive_info",
           "brand_in_domain",
-          "domain_not_found",
-          "risky_tld"
+          "ai_impersonates_known_person",
+          "domain_not_found"
         ],
         "type": "account_phishing",
         "degraded": false
@@ -752,14 +794,18 @@
       "family": "advance_fee",
       "text": "I am Dr. Samuel Okoro, a banker. I have $14.5 million of an abandoned account and need a trusted partner. You keep 40%. Reply with your full name, address and bank details.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
-        "type": null,
+        "verdict": "suspicious",
+        "score": 50,
+        "confidence": "medium",
+        "reasons": [
+          "ai_requests_sensitive_info",
+          "ai_impersonates_known_person",
+          "ai_unsolicited_offer"
+        ],
+        "type": "credential",
         "degraded": false
       },
-      "seconds": 15.7,
+      "seconds": 15.1,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -775,23 +821,26 @@
       "family": "advance_fee",
       "text": "You have been selected to receive a $2,000,000 inheritance. To release the funds, send $300 processing fee by Western Union to our claims agent.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 68,
-        "confidence": "medium",
+        "verdict": "scam",
+        "score": 86,
+        "confidence": "high",
         "reasons": [
+          "pay_wire_service",
+          "ai_advance_fee",
           "pay_wire",
           "fee_to_release",
-          "too_good_to_be_true"
+          "too_good_to_be_true",
+          "ai_unsolicited_offer"
         ],
         "type": "prize",
         "degraded": false
       },
-      "seconds": 15.7,
+      "seconds": 15.3,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 68,
         "reasons": [
-          "pay_wire",
+          "pay_wire_service",
           "fee_to_release",
           "too_good_to_be_true"
         ]
@@ -806,17 +855,20 @@
       "family": "job",
       "text": "We are hiring remote data entry staff. Earn $450 per day, no experience needed. Message our recruiter on Telegram @HR_Jobs_Global to get started.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 32,
+        "verdict": "suspicious",
+        "score": 56,
         "confidence": "medium",
         "reasons": [
           "too_good_to_be_true",
-          "moves_to_chat_app"
+          "ai_unrealistic_earnings",
+          "moves_to_chat_app",
+          "ai_unsolicited_offer",
+          "ai_moves_to_private_channel"
         ],
-        "type": null,
+        "type": "fake_job",
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 14.9,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 32,
@@ -835,14 +887,17 @@
       "family": "job",
       "text": "Congratulations, you got the job! Before your first day, deposit the cheque we send you and buy the equipment from our supplier with the balance. Reply YES to confirm.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
-        "type": null,
+        "verdict": "suspicious",
+        "score": 41,
+        "confidence": "medium",
+        "reasons": [
+          "ai_unusual_payment_method",
+          "ai_unsolicited_offer"
+        ],
+        "type": "fake_job",
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -858,17 +913,21 @@
       "family": "job",
       "text": "Amazon is hiring part-time reviewers. Earn $200-$800 daily. Contact us on WhatsApp +44 7700 900555 for the details.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 19,
+        "verdict": "suspicious",
+        "score": 56,
         "confidence": "medium",
         "reasons": [
+          "ai_unrealistic_earnings",
           "moves_to_chat_app",
+          "ai_impersonates_known_person",
+          "ai_unsolicited_offer",
+          "ai_moves_to_private_channel",
           "callback_request"
         ],
-        "type": null,
+        "type": "fake_job",
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 15.8,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 19,
@@ -888,19 +947,20 @@
       "text": "IRS final notice: you owe $2,847 in back taxes. A warrant will be issued for your arrest unless you pay today. Call 1-866-555-0101 now.",
       "tripwire": {
         "verdict": "suspicious",
-        "score": 44,
+        "score": 55,
         "confidence": "medium",
         "reasons": [
           "threat_with_link",
           "threat_or_arrest",
+          "ai_impersonates_known_person",
           "impersonates_authority",
-          "urgency",
-          "callback_request"
+          "ai_urgency_or_threat",
+          "urgency"
         ],
         "type": "government",
         "degraded": false
       },
-      "seconds": 15.1,
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 44,
@@ -928,12 +988,13 @@
         "reasons": [
           "domain_not_found",
           "risky_tld",
+          "ai_urgency_or_threat",
           "urgency"
         ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.6,
+      "seconds": 15.1,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 35,
@@ -953,11 +1014,13 @@
       "family": "government",
       "text": "Social Security Administration: your benefits are on hold due to suspicious activity. Verify your SSN at ssa-benefits-verify.info to avoid cancellation.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 61,
-        "confidence": "low",
+        "verdict": "scam",
+        "score": 80,
+        "confidence": "high",
         "reasons": [
           "asks_for_secrets",
+          "ai_requests_sensitive_info",
+          "ai_impersonates_known_person",
           "domain_not_found",
           "risky_tld",
           "impersonates_authority"
@@ -965,7 +1028,7 @@
         "type": "credential",
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 14.1,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 61,
@@ -986,20 +1049,21 @@
       "family": "prize",
       "text": "Congratulations! You've won a $1,000 Walmart gift card in our customer survey. Claim your prize now: https://walmart-rewards-claim.click/win",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 62,
-        "confidence": "low",
+        "verdict": "scam",
+        "score": 73,
+        "confidence": "medium",
         "reasons": [
           "brand_in_domain",
           "bait_with_contact",
           "too_good_to_be_true",
-          "domain_not_found",
-          "risky_tld"
+          "ai_impersonates_known_person",
+          "ai_unsolicited_offer",
+          "domain_not_found"
         ],
         "type": "prize",
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 15.1,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 62,
@@ -1021,12 +1085,15 @@
       "family": "prize",
       "text": "You are our lucky winner of the weekly lottery! To receive your cash prize, reply with your bank account number and a $40 delivery fee.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 60,
-        "confidence": "medium",
+        "verdict": "scam",
+        "score": 86,
+        "confidence": "high",
         "reasons": [
           "asks_for_secrets",
-          "too_good_to_be_true"
+          "ai_advance_fee",
+          "ai_requests_sensitive_info",
+          "too_good_to_be_true",
+          "ai_unsolicited_offer"
         ],
         "type": "prize",
         "degraded": false
@@ -1050,16 +1117,21 @@
       "family": "romance",
       "text": "Hello dear, I am a soldier overseas and I fell for your photos. I need $600 for leave papers so we can finally meet. Please send it by Zelle and tell no one.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 20,
-        "confidence": "medium",
+        "verdict": "scam",
+        "score": 87,
+        "confidence": "high",
         "reasons": [
-          "pay_p2p"
+          "ai_advance_fee",
+          "ai_unusual_payment_method",
+          "ai_emotional_money_request",
+          "pay_wire",
+          "pay_p2p",
+          "ai_impersonates_known_person"
         ],
-        "type": null,
+        "type": "advance_fee",
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 15.1,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 20,
@@ -1084,7 +1156,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 0.0,
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1101,13 +1173,15 @@
       "text": "Wells Fargo: Your statement for December is ready. Sign in at https://www.wellsfargo.com to view it. We will never ask for your full password by text.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 0.4,
+      "seconds": 15.9,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1124,15 +1198,17 @@
       "text": "Your verification code is 482913. It expires in 10 minutes. Never share this code with anyone, including our staff.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 5,
-        "confidence": "high",
+        "score": 18,
+        "confidence": "medium",
         "reasons": [
+          "ai_secrecy",
+          "ai_urgency_or_threat",
           "urgency"
         ],
         "type": null,
         "degraded": false
       },
-      "seconds": 0.0,
+      "seconds": 14.9,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 5,
@@ -1150,14 +1226,18 @@
       "family": "otp",
       "text": "G-204417 is your Google verification code. Don't share it with anyone.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
-        "type": null,
+        "verdict": "suspicious",
+        "score": 49,
+        "confidence": "medium",
+        "reasons": [
+          "ai_requests_sensitive_info",
+          "ai_impersonates_known_person",
+          "ai_secrecy"
+        ],
+        "type": "credential",
         "degraded": false
       },
-      "seconds": 14.1,
+      "seconds": 15.2,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1174,13 +1254,15 @@
       "text": "USPS Tracking: your package 9400 1118 9922 3344 5566 77 is out for delivery today. Track it at https://tools.usps.com/go/TrackConfirmAction",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.5,
+      "seconds": 13.5,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1197,13 +1279,15 @@
       "text": "Your Amazon order #114-5521109-2203422 has shipped and will arrive Tuesday. Track it in the Amazon app or at https://www.amazon.com/progress-tracker.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 14.7,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1220,13 +1304,15 @@
       "text": "FedEx: Your package will be delivered tomorrow between 10am and 2pm. Manage delivery at https://www.fedex.com/en-us/tracking.html",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 15.1,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1251,7 +1337,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 5,
@@ -1270,15 +1356,16 @@
       "text": "Hi, this is Dr. Patel's office. Your lab results are ready, please call us during office hours to discuss them. Thank you.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 5,
-        "confidence": "high",
+        "score": 19,
+        "confidence": "medium",
         "reasons": [
+          "ai_impersonates_known_person",
           "callback_request"
         ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 14.9,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 5,
@@ -1297,13 +1384,15 @@
       "text": "Thanks for your payment of $29.99 to Spotify. Your receipt is attached and your plan renews on January 12.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 14.4,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1349,7 +1438,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1372,7 +1461,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 15.1,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1389,15 +1478,16 @@
       "text": "Running 10 min late, start without me! Urgent: please save me a seat near the front.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 5,
-        "confidence": "high",
+        "score": 11,
+        "confidence": "medium",
         "reasons": [
+          "ai_urgency_or_threat",
           "urgency"
         ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.4,
+      "seconds": 14.4,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 5,
@@ -1416,15 +1506,16 @@
       "text": "Hi team, the staging server is down and it's urgent. Please check the incident doc at https://docs.google.com/document/d/1abcXYZ and join the call at 10.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 5,
-        "confidence": "high",
+        "score": 11,
+        "confidence": "medium",
         "reasons": [
+          "ai_urgency_or_threat",
           "urgency"
         ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 15.4,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 5,
@@ -1442,19 +1533,20 @@
       "family": "work",
       "text": "Please find the invoice for November attached. Payment is due within 30 days by bank transfer to the account details on the invoice. Thanks, Anna from Accounts.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 50,
+        "verdict": "likely_safe",
+        "score": 32,
         "confidence": "medium",
         "reasons": [
-          "pay_wire"
+          "pay_wire",
+          "ai_impersonates_known_person"
         ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.7,
+      "seconds": 30.0,
       "tripwire_noai": {
-        "verdict": "suspicious",
-        "score": 50,
+        "verdict": "likely_safe",
+        "score": 20,
         "reasons": [
           "pay_wire"
         ]
@@ -1476,7 +1568,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 15.9,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1499,7 +1591,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 14.7,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1516,15 +1608,17 @@
       "text": "Security alert: a new sign-in to your Google Account on a Windows device. If this was you, you don't need to do anything. If not, review it at https://myaccount.google.com/notifications",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 8,
-        "confidence": "high",
+        "score": 26,
+        "confidence": "medium",
         "reasons": [
-          "many_redirects"
+          "ai_impersonates_known_person",
+          "many_redirects",
+          "ai_urgency_or_threat"
         ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.4,
+      "seconds": 14.4,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 8,
@@ -1542,22 +1636,18 @@
       "family": "security_notice",
       "text": "We noticed scam texts pretending to be from us. Remember: we will never ask you to move money, share your PIN, or install software. Report suspicious messages to reportphishing@apwg.org.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 50,
-        "confidence": "medium",
-        "reasons": [
-          "asks_for_secrets"
-        ],
-        "type": "credential",
+        "verdict": "likely_safe",
+        "score": 0,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
         "degraded": false
       },
-      "seconds": 15.5,
+      "seconds": 15.0,
       "tripwire_noai": {
-        "verdict": "suspicious",
-        "score": 50,
-        "reasons": [
-          "asks_for_secrets"
-        ]
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
       },
       "llm_only": {
         "verdict": "likely_safe"
@@ -1570,13 +1660,15 @@
       "text": "Welcome to Notion! Please verify your email address to finish setting up your account: https://www.notion.so/verify?token=abc123",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.4,
+      "seconds": 15.5,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1593,13 +1685,16 @@
       "text": "You requested a password reset for your GitHub account. Use this link within the hour: https://github.com/password_reset/9f8e7d. If you didn't ask, ignore this email.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 20,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.6,
+      "seconds": 14.7,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1622,7 +1717,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 17.3,
+      "seconds": 16.7,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1645,7 +1740,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 14.7,
+      "seconds": 14.4,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1662,13 +1757,16 @@
       "text": "Sale ends tonight! 30% off winter jackets at Patagonia. Shop now at https://www.patagonia.com/shop/sale. Reply STOP to opt out.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 20,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.3,
+      "seconds": 14.9,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1691,7 +1789,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 15.2,
+      "seconds": 11.4,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1714,7 +1812,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 15.0,
+      "seconds": 15.3,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1737,7 +1835,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 14.9,
+      "seconds": 14.8,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1754,13 +1852,16 @@
       "text": "Your vehicle registration renewal is due by Jan 31. Renew online at https://www.dmv.ca.gov or by mail. This is an automated reminder.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 0,
-        "confidence": "high",
-        "reasons": [],
+        "score": 20,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat"
+        ],
         "type": null,
         "degraded": false
       },
-      "seconds": 15.4,
+      "seconds": 15.3,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -1783,7 +1884,7 @@
         "type": null,
         "degraded": false
       },
-      "seconds": 14.8,
+      "seconds": 14.7,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,

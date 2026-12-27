@@ -19,6 +19,7 @@ from app.pipeline.message_rules import check_message_rules
 from app.pipeline.qr import read_qr_codes
 from app.pipeline.redirects import trace_redirects
 from app.pipeline.scam_types import classify, signal_codes
+from app.pipeline.tactics import read_tactics
 from app.pipeline.scoring import score
 from app.pipeline.tls_check import check_tls
 from app.pipeline.urlutil import hostname_of, is_ip_literal, normalize_url, registered_domain
@@ -145,6 +146,7 @@ async def analyze(
 
     evidence = _dedupe_lookups(evidence)
     evidence.append(await _instant("message_rules", "message", check_message_rules(claims), emit))
+    evidence.append(await _instant("ai_tactics", "message", read_tactics(claims), emit))
     await emit({"type": "stage", "stage": "scoring"})
     verdict = score(claims, evidence)
     if verdict.verdict != "likely_safe":

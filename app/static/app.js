@@ -15,7 +15,7 @@ const VERDICTS = {
   suspicious: { label: "Be careful", title: "This message looks suspicious", cls: "suspicious" },
   likely_safe: { label: "Nothing alarming found", title: "No clear signs of a scam", cls: "likely_safe" },
 };
-const TOOL_NAMES = { qr: "QR code", redirects: "Where the link goes", domain_age: "How old the website is", tls: "Security certificate", lookalike: "Fake brand check", message_rules: "Scam wording" };
+const TOOL_NAMES = { ai_tactics: "Manipulation tactics", qr: "QR code", redirects: "Where the link goes", domain_age: "How old the website is", tls: "Security certificate", lookalike: "Fake brand check", message_rules: "Scam wording" };
 const ERROR_TEXT = {
   dns_failed: "the website name does not exist",
   no_rdap_data: "no registration data is available for it",
@@ -86,6 +86,7 @@ function hideError() { $("error").hidden = true; }
 
 /* ---------- live investigation ---------- */
 const LIVE_TITLES = {
+  ai_tactics: "Looking for manipulation tactics",
   qr: "Reading QR codes in the screenshot",
   redirects: "Following the link",
   domain_age: "Checking how old the website is",
@@ -142,6 +143,10 @@ function summarize(e) {
     case "lookalike":
       if (first) return first;
       return d.official_brand ? `This is a real ${d.official_brand} website name.` : "No imitation of a known brand found.";
+    case "ai_tactics": {
+      const n = (d.tactics || []).length;
+      return n ? `${n} manipulation tactic${n > 1 ? "s" : ""} noticed in how the message is written.` : "No manipulation tactics noticed.";
+    }
     case "qr":
       if (d.urls && d.urls.length) return `Found ${d.urls.length} QR code link${d.urls.length > 1 ? "s" : ""}: ${d.urls.map(shortTarget).join(", ")}`;
       return d.count ? "The QR code does not contain a web link." : "No QR code found.";
@@ -175,7 +180,7 @@ function onLiveEvent(ev) {
     if (r) liveFinish(r, ev.degraded ? "unknown" : "ok", ev.degraded ? "Partly" : "Done", found + (ev.sender ? ` Claims to be from ${ev.sender}.` : ""));
   } else if (ev.type === "check") {
     const key = `check:${ev.tool}:${ev.target}`;
-    const title = (LIVE_TITLES[ev.tool] || ev.tool) + (ev.tool === "message_rules" || ev.tool === "qr" ? "" : ": " + shortTarget(ev.target));
+    const title = (LIVE_TITLES[ev.tool] || ev.tool) + (["message_rules", "qr", "ai_tactics"].includes(ev.tool) ? "" : ": " + shortTarget(ev.target));
     if (ev.status === "running") {
       liveItem(key, title, "Checking…");
     } else {
@@ -349,6 +354,8 @@ function evidenceDetails(e) {
         ["Looks like", d.brands_imitated && d.brands_imitated.length ? d.brands_imitated.join(", ") : null],
         ["Official site of", d.official_brand],
       ]);
+    case "ai_tactics":
+      return kv([["Noticed", (d.tactics || []).length ? (d.tactics || []).map((t) => t.replaceAll("_", " ")).join(", ") : null]]);
     case "qr":
       return kv([["QR codes found", String(d.count ?? 0)], ["Links inside", d.urls && d.urls.length ? d.urls.map((u) => code(u)) : null]]);
     case "message_rules":

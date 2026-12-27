@@ -25,7 +25,7 @@ def codes(text: str, **kw) -> set[str]:
         ("Deposit USDT to the wallet address below", "pay_crypto"),
         ("Transfer to 0x52908400098527886E0F7030069857D2E4169EE7 today", "pay_crypto"),
         ("Please wire transfer the fee today", "pay_wire"),
-        ("Send the money by Western Union to Mr. Okoro", "pay_wire"),
+        ("Send the money by Western Union to Mr. Okoro", "pay_wire_service"),
         ("Send $200 through Zelle to this account", "pay_p2p"),
         ("Pay the $1.99 fee to release your package", "fee_to_release"),
         ("A customs clearance fee is required to claim your parcel", "fee_to_release"),
@@ -150,3 +150,25 @@ def test_qr_prompt_and_penalty_threat_rules(text, code):
 @pytest.mark.parametrize("text", ["Scan the QR code at the entrance to see the menu", "Scan the code on the box to register your warranty later"])
 def test_scanning_alone_is_not_a_scam(text):
     assert "scan_to_pay" not in codes(text)
+
+
+@pytest.mark.parametrize("text", [
+    "We noticed scam texts pretending to be from us. Remember: we will never ask you to move money, share your PIN, or install software.",
+    "Chase will never ask you to enter your password or give your one-time code to anyone.",
+    "Please find the invoice attached. Payment is due within 30 days by bank transfer to the account on the invoice.",
+])
+def test_warnings_and_invoices_are_not_flagged_high(text):
+    from app.pipeline.scoring import weight_of
+    found = codes(text)
+    assert "asks_for_secrets" not in found and "pay_wire_service" not in found
+    assert all(weight_of(c, "medium") < 35 for c in found)
+
+
+def test_a_scam_that_starts_with_dont_still_counts():
+    assert "asks_for_secrets" in codes("Don't wait, send your password now to keep your account")
+
+
+def test_bank_transfer_is_medium_but_money_transfer_services_are_high():
+    from app.pipeline.message_rules import RULES
+    sev = {r.code: r.severity for r in RULES}
+    assert sev["pay_wire"] == "medium" and sev["pay_wire_service"] == "high"
