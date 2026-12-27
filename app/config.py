@@ -42,6 +42,7 @@ class Settings:
     rate_per_minute: int = 8  # analyses per client per minute
     daily_cap: int = 200  # analyses per day for the whole service (protects the model quota)
     max_concurrent: int = 3
+    max_live_sessions: int = 20
     analysis_timeout_s: float = 90.0
     trust_proxy: bool = False  # read the client address from X-Forwarded-For (only behind a proxy you control)
 
