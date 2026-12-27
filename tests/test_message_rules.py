@@ -172,3 +172,17 @@ def test_bank_transfer_is_medium_but_money_transfer_services_are_high():
     from app.pipeline.message_rules import RULES
     sev = {r.code: r.severity for r in RULES}
     assert sev["pay_wire"] == "medium" and sev["pay_wire_service"] == "high"
+
+
+@pytest.mark.parametrize("text", [
+    "The IRS never demands payment by gift card. Pay at https://www.irs.gov/payments.",
+    "We do not accept payment with gift cards.",
+    "Your bank will never require you to buy gift cards.",
+])
+def test_statements_that_a_real_organisation_does_not_take_gift_cards_are_not_flagged(text):
+    assert "pay_gift_card" not in codes(text)
+
+
+def test_real_gift_card_demands_are_still_caught_after_that_fix():
+    for text in ("Pay the $900 fine with Apple gift cards and read me the numbers.", "Buy 5 gift cards and send me the codes."):
+        assert "pay_gift_card" in codes(text)

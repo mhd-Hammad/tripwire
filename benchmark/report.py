@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-NAMES = {"tripwire": "Tripwire", "tripwire_noai": "Tripwire without the AI reading step", "llm_only": "Plain LLM prompt (same model)"}
+NAMES = {"tripwire": "Tripwire (checks + AI analyst)", "tripwire_evidence": "Tripwire fixed checks alone", "tripwire_noai": "Tripwire with no AI at all", "llm_only": "Plain LLM prompt (same model)"}
 
 
 def pct(x):
@@ -14,7 +14,11 @@ def pct(x):
 def table(summary: dict, key: str) -> str:
     lines = ["| System | Scams caught | Legitimate wrongly flagged | Precision | Accuracy | Missed scams | False alarms |", "|---|---|---|---|---|---|---|"]
     for sys_key, label in NAMES.items():
+        if sys_key not in summary:
+            continue
         c = summary[sys_key][key]
+        if c is None:
+            continue
         lines.append(f"| {label} | {pct(c['recall'])} ({c['tp']}/{c['tp'] + c['fn']}) | {pct(c['false_positive_rate'])} ({c['fp']}/{c['fp'] + c['tn']}) | {pct(c['precision'])} | {pct(c['accuracy'])} | {c['fn']} | {c['fp']} |")
     return "\n".join(lines)
 
@@ -34,15 +38,29 @@ def main() -> None:
     held = json.loads((HERE / "results_heldout.json").read_text())
     inj = json.loads((HERE / "results_injection.json").read_text())
     first = json.loads((HERE / "results_initial.json").read_text())
+    fresh = json.loads((HERE / "results_fresh.json").read_text())
+    no_analyst = sum(1 for r in fresh["rows"] if r["tripwire"].get("analyst_risk") is None)
+    base_failed = sum(1 for r in fresh["rows"] if "error" in r["llm_only"])
     md = f"""# Benchmark results
 
 Generated {held['generated_at']} with model `{held['model']}`. Messages are hand-written for this project; see the limits at the end.
 
 "Scams caught" counts a message as flagged when the verdict is *suspicious* or *scam*. Stricter numbers (scam only) are in the JSON files.
 
+## Fresh set ({fresh['dataset']['messages']} messages: {fresh['dataset']['scams']} scams, {fresh['dataset']['legitimate']} legitimate)
+
+Written after the AI analyst and its settings were chosen, so nothing in the design was shaped by it. This is the fairest of the three.
+
+{table(fresh['summary'], 'flagged_scam_or_suspicious')}
+
+Tripwire's errors on this set:
+{misses(fresh['rows'])}
+
+Notes: the free model quota ran out near the end of the run. The plain-prompt baseline failed on {base_failed} messages and the AI analyst was unavailable for {no_analyst} messages, so for those Tripwire used its fixed checks alone. The baseline's numbers cover only the messages it answered. The one false alarm was a legitimate IRS reminder that says "the IRS never demands payment by gift card"; the wording rule did not recognise that as a warning. It was fixed after this run and not re-measured here.
+
 ## Held-out set ({held['dataset']['messages']} messages: {held['dataset']['scams']} scams, {held['dataset']['legitimate']} legitimate)
 
-Written after the rules and weights were tuned. Nothing was changed after seeing these results.
+Written after the rules and weights were tuned and before the AI analyst existed. The analyst's design, including how much of its opinion counts, was chosen after looking at this set and the development set, so treat the "checks + AI analyst" row as optimistic.
 
 {table(held['summary'], 'flagged_scam_or_suspicious')}
 
@@ -69,9 +87,9 @@ The plain prompt was not fooled by this attack, so this test does not show an ad
 
 ## What this does and does not show
 
-- A plain LLM prompt is a strong baseline. On the held-out set it scored higher than Tripwire. Tripwire's value is not a higher score: it shows its evidence (real link, website-age and certificate checks), explains each point of the score, keeps working at reduced strength without the AI step, and never lets a model's opinion alone decide.
-- Tripwire misses scams that rely only on emotional persuasion with no link, brand or payment demand (romance and fake renewal messages in the held-out set).
-- Small sample: 84 messages in total. A single message moves recall by about 3 to 8 points. Differences of one or two messages are noise.
+- A plain LLM prompt is a strong baseline, and on the earlier sets it matched or beat the fixed checks alone. Adding the AI analyst, which reads the message together with the real evidence, brought Tripwire level with it on the fresh set. Tripwire's value is not mainly a higher score: it shows its evidence (real link, website-age and certificate checks), explains each point of the score, keeps working at reduced strength without the AI step, and never lets a model's opinion alone decide.
+- Without the AI analyst, Tripwire misses scams that rely only on emotional persuasion with no link, brand or payment demand. The analyst fixed that on the sets measured; if the model is unavailable, those messages are missed again.
+- Small sample: 120 messages in total. A single message moves recall by about 3 to 8 points. Differences of one or two messages are noise.
 - The messages were written by the builders, in English, and are not a random sample of real scams.
 - The plain-prompt baseline is one simple prompt. A tuned prompt or a bigger model could do better.
 """

@@ -37,6 +37,12 @@ class ScamType(BaseModel):
     how_it_works: list[str]
 
 
+class AnalystOpinion(BaseModel):
+    risk: int  # 0 to 100, the AI analyst's own judgement
+    reasons: list[str]
+    model: str | None = None
+
+
 class Reason(BaseModel):
     code: str
     severity: str
@@ -63,4 +69,6 @@ class Verdict(BaseModel):
     claims: ExtractedClaims
     evidence: list[Evidence]
     scam_type: ScamType | None = None
+    evidence_score: int | None = None  # the fixed checks alone, before the AI analyst's opinion
+    analyst: AnalystOpinion | None = None
     explanation: Explanation | None = None

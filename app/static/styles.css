@@ -218,3 +218,7 @@ select { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px sol
 @media (prefers-color-scheme: dark) { .alert-banner { color: #1b0b09; } }
 details.inner { margin-top: 14px; }
 details.inner > summary { cursor: pointer; }
+
+.analyst { margin: 0 0 16px; }
+.scores { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 10px 0; color: var(--muted); }
+.scores strong { color: var(--ink); font-size: 1.15rem; font-family: var(--serif); }

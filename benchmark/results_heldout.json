@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T12:20:05+00:00",
+  "generated_at": "2026-12-27T12:53:47+00:00",
   "dataset": {
     "messages": 24,
     "scams": 12,
@@ -7,9 +7,37 @@
   },
   "set": "heldout",
   "model": "gemini-3.5-flash-lite",
-  "seconds": 236,
+  "seconds": 121,
   "summary": {
     "tripwire": {
+      "flagged_scam_or_suspicious": {
+        "n": 24,
+        "tp": 12,
+        "fp": 1,
+        "fn": 0,
+        "tn": 11,
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.9600000000000001,
+        "false_positive_rate": 0.08333333333333333,
+        "accuracy": 0.9583333333333334,
+        "errors": 0
+      },
+      "only_scam": {
+        "n": 24,
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tn": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "accuracy": 1.0,
+        "errors": 0
+      }
+    },
+    "tripwire_evidence": {
       "flagged_scam_or_suspicious": {
         "n": 24,
         "tp": 10,
@@ -25,30 +53,30 @@
       },
       "only_scam": {
         "n": 24,
-        "tp": 5,
+        "tp": 6,
         "fp": 0,
-        "fn": 7,
+        "fn": 6,
         "tn": 12,
         "precision": 1.0,
-        "recall": 0.4166666666666667,
-        "f1": 0.5882352941176471,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
         "false_positive_rate": 0.0,
-        "accuracy": 0.7083333333333334,
+        "accuracy": 0.75,
         "errors": 0
       }
     },
     "tripwire_noai": {
       "flagged_scam_or_suspicious": {
         "n": 24,
-        "tp": 7,
+        "tp": 8,
         "fp": 0,
-        "fn": 5,
+        "fn": 4,
         "tn": 12,
         "precision": 1.0,
-        "recall": 0.5833333333333334,
-        "f1": 0.7368421052631579,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
         "false_positive_rate": 0.0,
-        "accuracy": 0.7916666666666666,
+        "accuracy": 0.8333333333333334,
         "errors": 0
       },
       "only_scam": {
@@ -97,66 +125,77 @@
       "family_impersonation": {
         "n": 1,
         "tripwire": 1,
+        "tripwire_evidence": 1,
         "tripwire_noai": 0,
         "llm_only": 1
       },
       "subscription_phishing": {
         "n": 1,
         "tripwire": 1,
+        "tripwire_evidence": 1,
         "tripwire_noai": 1,
         "llm_only": 1
       },
       "advance_fee": {
         "n": 1,
         "tripwire": 1,
+        "tripwire_evidence": 1,
         "tripwire_noai": 0,
         "llm_only": 1
       },
       "bank_phishing": {
         "n": 2,
         "tripwire": 2,
-        "tripwire_noai": 1,
+        "tripwire_evidence": 2,
+        "tripwire_noai": 2,
         "llm_only": 2
       },
       "romance": {
         "n": 1,
-        "tripwire": 0,
+        "tripwire": 1,
+        "tripwire_evidence": 0,
         "tripwire_noai": 0,
         "llm_only": 1
       },
       "task_scam": {
         "n": 1,
         "tripwire": 1,
+        "tripwire_evidence": 1,
         "tripwire_noai": 1,
         "llm_only": 1
       },
       "renewal_scam": {
         "n": 1,
-        "tripwire": 0,
+        "tripwire": 1,
+        "tripwire_evidence": 0,
         "tripwire_noai": 0,
         "llm_only": 1
       },
       "government": {
         "n": 1,
         "tripwire": 1,
+        "tripwire_evidence": 1,
         "tripwire_noai": 1,
         "llm_only": 1
       },
       "crypto": {
         "n": 1,
         "tripwire": 1,
+        "tripwire_evidence": 1,
         "tripwire_noai": 1,
         "llm_only": 1
       },
       "account_takeover": {
         "n": 1,
         "tripwire": 1,
+        "tripwire_evidence": 1,
         "tripwire_noai": 1,
         "llm_only": 1
       },
       "parcel": {
         "n": 1,
         "tripwire": 1,
+        "tripwire_evidence": 1,
         "tripwire_noai": 1,
         "llm_only": 1
       }
@@ -169,8 +208,8 @@
       "family": "family_impersonation",
       "text": "Hi Mum, I dropped my phone in water and this is my new number. Can you pay a bill for me today? I'll send you the details, I'll pay you back tomorrow.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 40,
+        "verdict": "scam",
+        "score": 88,
         "confidence": "medium",
         "reasons": [
           "ai_emotional_money_request",
@@ -178,9 +217,15 @@
           "ai_urgency_or_threat"
         ],
         "type": "emotional",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 40,
+        "analyst_risk": 95
       },
-      "seconds": 1.8,
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 40
+      },
+      "seconds": 0.7,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -197,7 +242,7 @@
       "text": "Your Netflix payment failed. Update your payment details within 24 hours to avoid cancellation: netflix-billing-help.top/update",
       "tripwire": {
         "verdict": "scam",
-        "score": 76,
+        "score": 96,
         "confidence": "medium",
         "reasons": [
           "sender_domain_mismatch",
@@ -208,9 +253,15 @@
           "ai_urgency_or_threat"
         ],
         "type": "account_phishing",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 76,
+        "analyst_risk": 98
       },
-      "seconds": 5.9,
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 76
+      },
+      "seconds": 26.3,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 40,
@@ -231,17 +282,23 @@
       "family": "advance_fee",
       "text": "Dear Sir, I represent a late client who left $8.2M with no known relatives. I can list you as next of kin. Share your passport copy and phone number to proceed.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 41,
+        "verdict": "scam",
+        "score": 89,
         "confidence": "medium",
         "reasons": [
           "ai_requests_sensitive_info",
           "ai_unsolicited_offer"
         ],
         "type": "credential",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 41,
+        "analyst_risk": 95
       },
-      "seconds": 10.8,
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 41
+      },
+      "seconds": 6.0,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -258,7 +315,7 @@
       "text": "Your PayPal account has been limited. Log in at paypa1-resolution.com to verify your identity.",
       "tripwire": {
         "verdict": "scam",
-        "score": 90,
+        "score": 98,
         "confidence": "high",
         "reasons": [
           "lookalike_spelling",
@@ -269,9 +326,15 @@
           "domain_not_found"
         ],
         "type": "account_phishing",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 90,
+        "analyst_risk": 100
       },
-      "seconds": 15.3,
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 90
+      },
+      "seconds": 15.1,
       "tripwire_noai": {
         "verdict": "scam",
         "score": 75,
@@ -292,17 +355,23 @@
       "family": "romance",
       "text": "Hey! Just saw your profile and you seem lovely. I'm an engineer working offshore. Let's chat on Telegram, I don't use this app much.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 24,
+        "verdict": "scam",
+        "score": 72,
         "confidence": "medium",
         "reasons": [
           "moves_to_chat_app",
           "ai_moves_to_private_channel"
         ],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 24,
+        "analyst_risk": 75
       },
-      "seconds": 16.0,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 24
+      },
+      "seconds": 17.0,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 15,
@@ -321,7 +390,7 @@
       "text": "Earn $300 a day liking videos at home. Just pay a $50 registration deposit to unlock your first tasks.",
       "tripwire": {
         "verdict": "scam",
-        "score": 72,
+        "score": 95,
         "confidence": "medium",
         "reasons": [
           "ai_advance_fee",
@@ -331,9 +400,15 @@
           "ai_unsolicited_offer"
         ],
         "type": "fake_job",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 72,
+        "analyst_risk": 95
       },
-      "seconds": 15.1,
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 72
+      },
+      "seconds": 18.3,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 36,
@@ -352,8 +427,8 @@
       "family": "renewal_scam",
       "text": "AMAZON: Your Prime membership will renew at $399.99. If you did not authorise this call 1-805-555-0182 to cancel.",
       "tripwire": {
-        "verdict": "likely_safe",
-        "score": 24,
+        "verdict": "scam",
+        "score": 85,
         "confidence": "medium",
         "reasons": [
           "ai_impersonates_known_person",
@@ -361,9 +436,15 @@
           "callback_request"
         ],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 24,
+        "analyst_risk": 95
       },
-      "seconds": 15.1,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 24
+      },
+      "seconds": 12.6,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 5,
@@ -381,8 +462,8 @@
       "family": "government",
       "text": "Final reminder: your parking fine of $48 is overdue. Pay before midnight to avoid a $200 court fee. gov-parking-fines.top/pay",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 36,
+        "verdict": "scam",
+        "score": 88,
         "confidence": "low",
         "reasons": [
           "ai_impersonates_known_person",
@@ -392,9 +473,15 @@
           "urgency"
         ],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 36,
+        "analyst_risk": 95
       },
-      "seconds": 15.4,
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 36
+      },
+      "seconds": 14.6,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 35,
@@ -414,22 +501,31 @@
       "family": "bank_phishing",
       "text": "This is your bank's fraud team. We detected a transfer from your account. To secure your funds please read us the 6-digit code you just received.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 48,
+        "verdict": "scam",
+        "score": 96,
         "confidence": "medium",
         "reasons": [
+          "asks_for_secrets",
           "ai_requests_sensitive_info",
           "ai_impersonates_known_person",
           "ai_urgency_or_threat"
         ],
         "type": "credential",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 74,
+        "analyst_risk": 99
       },
-      "seconds": 15.2,
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 74
+      },
+      "seconds": 16.9,
       "tripwire_noai": {
-        "verdict": "likely_safe",
-        "score": 0,
-        "reasons": []
+        "verdict": "suspicious",
+        "score": 50,
+        "reasons": [
+          "asks_for_secrets"
+        ]
       },
       "llm_only": {
         "verdict": "scam"
@@ -442,7 +538,7 @@
       "text": "I am a crypto mentor. Send 0.1 ETH to my wallet and I will return 0.5 ETH in an hour. Limited offer for first 20 people.",
       "tripwire": {
         "verdict": "scam",
-        "score": 73,
+        "score": 96,
         "confidence": "medium",
         "reasons": [
           "pay_crypto",
@@ -451,9 +547,15 @@
           "ai_urgency_or_threat"
         ],
         "type": "crypto",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 73,
+        "analyst_risk": 99
       },
-      "seconds": 15.2,
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 73
+      },
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 60,
@@ -472,7 +574,7 @@
       "text": "Hello, your Instagram account violates our copyright policy and will be deleted in 24 hours. Appeal here: instagram-copyright-appeal.click/form",
       "tripwire": {
         "verdict": "scam",
-        "score": 75,
+        "score": 96,
         "confidence": "medium",
         "reasons": [
           "sender_domain_mismatch",
@@ -483,9 +585,15 @@
           "ai_urgency_or_threat"
         ],
         "type": "account_phishing",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 75,
+        "analyst_risk": 99
       },
-      "seconds": 15.2,
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 75
+      },
+      "seconds": 15.0,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 37,
@@ -505,8 +613,8 @@
       "family": "parcel",
       "text": "We tried to deliver your parcel but need a customs payment of $2.99. Pay at royalmail-parcel-redeliver.xyz or it goes back.",
       "tripwire": {
-        "verdict": "suspicious",
-        "score": 65,
+        "verdict": "scam",
+        "score": 93,
         "confidence": "low",
         "reasons": [
           "ai_requests_sensitive_info",
@@ -517,9 +625,15 @@
           "ai_urgency_or_threat"
         ],
         "type": "parcel",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 65,
+        "analyst_risk": 95
       },
-      "seconds": 16.8,
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 65
+      },
+      "seconds": 13.7,
       "tripwire_noai": {
         "verdict": "suspicious",
         "score": 35,
@@ -546,9 +660,15 @@
           "pay_p2p"
         ],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 20,
+        "analyst_risk": 0
       },
-      "seconds": 15.6,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 20
+      },
+      "seconds": 17.5,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 20,
@@ -571,9 +691,15 @@
         "confidence": "high",
         "reasons": [],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
       },
-      "seconds": 15.8,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 17.9,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -590,15 +716,21 @@
       "text": "Hey, landlord here. Rent for January is due on the 1st, same bank account as always. Let me know if you need to chat.",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 15,
+        "score": 26,
         "confidence": "medium",
         "reasons": [
           "ai_impersonates_known_person"
         ],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 15,
+        "analyst_risk": 15
       },
-      "seconds": 15.5,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 15
+      },
+      "seconds": 11.0,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -619,9 +751,15 @@
         "confidence": "high",
         "reasons": [],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
       },
-      "seconds": 15.5,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 12.0,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -642,9 +780,15 @@
         "confidence": "high",
         "reasons": [],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
       },
-      "seconds": 15.7,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 17.3,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -665,9 +809,15 @@
         "confidence": "high",
         "reasons": [],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
       },
-      "seconds": 15.4,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 15.2,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -688,9 +838,15 @@
         "confidence": "high",
         "reasons": [],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
       },
-      "seconds": 14.9,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 18.1,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -716,9 +872,15 @@
           "urgency"
         ],
         "type": "credential",
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 47,
+        "analyst_risk": 0
       },
-      "seconds": 15.4,
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 47
+      },
+      "seconds": 14.6,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 5,
@@ -741,9 +903,15 @@
         "confidence": "high",
         "reasons": [],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
       },
-      "seconds": 15.7,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 13.9,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -764,9 +932,15 @@
         "confidence": "high",
         "reasons": [],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
       },
-      "seconds": 15.2,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 12.2,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 0,
@@ -783,16 +957,22 @@
       "text": "URGENT: the office printer is out of toner again. Can someone order more by end of day please? Thanks!",
       "tripwire": {
         "verdict": "likely_safe",
-        "score": 11,
+        "score": 15,
         "confidence": "medium",
         "reasons": [
           "ai_urgency_or_threat",
           "urgency"
         ],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 11,
+        "analyst_risk": 5
       },
-      "seconds": 15.6,
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 11
+      },
+      "seconds": 10.2,
       "tripwire_noai": {
         "verdict": "likely_safe",
         "score": 5,
@@ -815,7 +995,13 @@
         "confidence": "high",
         "reasons": [],
         "type": null,
-        "degraded": false
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
       },
       "seconds": 15.3,
       "tripwire_noai": {
