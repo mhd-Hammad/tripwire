@@ -37,6 +37,22 @@ SECURITY_HEADERS = {
 }
 
 
+def client_address(headers, peer: str | None, trust_proxy: bool) -> str:
+    """Who is calling, for rate limits. Behind a host's proxy the TCP peer is the proxy, so read the forwarded address.
+
+    Cloudflare (which fronts most hosts) overwrites CF-Connecting-IP, so a visitor cannot forge it. Failing that,
+    the left-most X-Forwarded-For entry is the visitor and the proxies append theirs after it.
+    """
+    if trust_proxy:
+        cf = headers.get("cf-connecting-ip", "").strip()
+        if cf:
+            return cf
+        fwd = headers.get("x-forwarded-for", "")
+        if fwd.strip():
+            return fwd.split(",")[0].strip()
+    return peer or "unknown"
+
+
 def create_app(
     *,
     settings: Settings | None = None,
@@ -69,11 +85,7 @@ def create_app(
         return response
 
     def client_key(request: Request) -> str:
-        if settings.trust_proxy:
-            fwd = request.headers.get("x-forwarded-for", "")
-            if fwd:
-                return fwd.split(",")[-1].strip()  # the address our own proxy saw, not one the client wrote
-        return request.client.host if request.client else "unknown"
+        return client_address(request.headers, request.client.host if request.client else None, settings.trust_proxy)
 
     @app.get("/", include_in_schema=False)
     async def index() -> FileResponse:
@@ -93,7 +105,7 @@ def create_app(
         if origin and origin.split("://", 1)[-1] != host:
             await ws.close(code=1008)  # a page on another site may not open this socket
             return
-        key = ws.headers.get("x-forwarded-for", "").split(",")[-1].strip() if settings.trust_proxy and ws.headers.get("x-forwarded-for") else (ws.client.host if ws.client else "unknown")
+        key = client_address(ws.headers, ws.client.host if ws.client else None, settings.trust_proxy)
         if key in live_clients or len(live_clients) >= settings.max_live_sessions:
             await ws.close(code=1013)  # one live session per person, and a cap overall
             return
