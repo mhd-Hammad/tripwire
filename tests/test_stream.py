@@ -45,7 +45,8 @@ async def test_events_arrive_in_a_sensible_order():
     assert kinds[1][0] == "claims"
     assert ("check", "redirects", "running") in kinds and ("check", "redirects", "done") in kinds
     assert kinds.index(("check", "redirects", "running")) < kinds.index(("check", "redirects", "done"))
-    assert kinds[-2] == ("stage", "scoring", None) and kinds[-1] == ("stage", "explaining", None)
+    stages = [k[1] for k in kinds if k[0] == "stage"]
+    assert stages == ["reading", "scoring", "analyst", "explaining"]
     assert ("check", "message_rules", "done") in kinds and ("check", "lookalike", "done") in kinds
     assert isinstance(v, Verdict)
 

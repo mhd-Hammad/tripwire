@@ -4,7 +4,8 @@
   python -m benchmark.run --limit 6  quick smoke test
 
 Systems compared (all on the same messages, same model for anything AI):
-  tripwire        the full pipeline: AI reading step, real link checks, rules, scoring
+  tripwire          the full pipeline: AI reading step, real link checks, rules, scoring, AI analyst
+  tripwire_evidence the same run, scored from the fixed checks alone (before the AI analyst's opinion)
   tripwire_noai   the same pipeline with the AI reading step switched off (patterns, rules and link checks only)
   llm_only        one prompt to the same Gemini model: "is this a scam?"
 
@@ -31,7 +32,7 @@ os.environ.setdefault("TRIPWIRE_CACHE_PATH", ".cache/benchmark.sqlite")
 from app.config import Settings  # noqa: E402
 from app.llm import LLMClient, LLMError  # noqa: E402
 from app.pipeline.analyze import analyze  # noqa: E402
-from benchmark import data as dev_data, heldout as heldout_data  # noqa: E402
+from benchmark import data as dev_data, fresh as fresh_data, heldout as heldout_data  # noqa: E402
 
 MODEL = ("gemini-3.5-flash-lite",)
 OUT = Path(__file__).parent / "results.json"
@@ -68,7 +69,10 @@ async def run_one(idx: int, label: str, family: str, text: str, client: LLMClien
             v = await analyze(client, text=text, with_explanation=False)
             row["tripwire"] = {"verdict": v.verdict, "score": v.score, "confidence": v.confidence,
                                "reasons": [r.code for r in v.reasons], "type": v.scam_type.id if v.scam_type else None,
-                               "degraded": v.claims.degraded}
+                               "degraded": v.claims.degraded, "evidence_score": v.evidence_score,
+                               "analyst_risk": v.analyst.risk if v.analyst else None}
+            es = v.evidence_score if v.evidence_score is not None else v.score
+            row["tripwire_evidence"] = {"verdict": "scam" if es >= 70 else "suspicious" if es >= 35 else "likely_safe", "score": es}
         except Exception as exc:  # noqa: BLE001
             row["tripwire"] = {"error": type(exc).__name__}
         row["seconds"] = round(time.time() - t, 1)
@@ -109,7 +113,7 @@ def confusion(rows: list[dict], system: str, flagged: set[str]) -> dict | None:
 
 def summarize(rows: list[dict]) -> dict:
     out: dict = {}
-    for system in ("tripwire", "tripwire_noai", "llm_only"):
+    for system in ("tripwire", "tripwire_evidence", "tripwire_noai", "llm_only"):
         out[system] = {
             "flagged_scam_or_suspicious": confusion(rows, system, {"scam", "suspicious"}),
             "only_scam": confusion(rows, system, {"scam"}),
@@ -120,7 +124,7 @@ def summarize(rows: list[dict]) -> dict:
             continue
         f = families.setdefault(r["family"], {"n": 0})
         f["n"] += 1
-        for system in ("tripwire", "tripwire_noai", "llm_only"):
+        for system in ("tripwire", "tripwire_evidence", "tripwire_noai", "llm_only"):
             v = r.get(system, {}).get("verdict")
             f[system] = f.get(system, 0) + (1 if v in ("scam", "suspicious") else 0)
     out["scam_families_caught"] = families
@@ -131,13 +135,13 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--concurrency", type=int, default=3)
-    ap.add_argument("--set", choices=["dev", "heldout"], default="dev", help="dev: used while tuning; heldout: written after tuning")
+    ap.add_argument("--set", choices=["dev", "heldout", "fresh"], default="dev", help="dev: used while tuning; heldout: written after tuning")
     args = ap.parse_args()
     logging.disable(logging.CRITICAL)
 
     settings = dataclasses.replace(Settings.from_env(), total_timeout_s=240.0, cache_enabled=True)
     client = LLMClient(settings)
-    messages = dev_data.MESSAGES if args.set == "dev" else heldout_data.MESSAGES
+    messages = {"dev": dev_data.MESSAGES, "heldout": heldout_data.MESSAGES, "fresh": fresh_data.MESSAGES}[args.set]
     items = list(enumerate(messages))
     if args.limit:
         # keep the smoke test balanced between scams and legitimate messages
@@ -158,7 +162,7 @@ async def main() -> None:
         "summary": summarize(rows),
         "rows": sorted(rows, key=lambda r: r["id"]),
     }
-    path = OUT if args.set == "dev" else OUT.with_name("results_heldout.json")
+    path = {"dev": OUT, "heldout": OUT.with_name("results_heldout.json"), "fresh": OUT.with_name("results_fresh.json")}[args.set]
     if args.limit:
         path = OUT.with_name("results_smoke.json")
     path.write_text(json.dumps(result, indent=2, ensure_ascii=False))

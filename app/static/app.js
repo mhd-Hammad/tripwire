@@ -166,9 +166,16 @@ function onLiveEvent(ev) {
     if (ev.stage === "scoring") {
       liveItem("scoring", "Weighing the evidence", "Combining every finding into one risk score…");
     }
-    if (ev.stage === "explaining") {
+    if (ev.stage === "analyst") {
       const s = state.live.get("scoring");
       if (s) liveFinish(s, "ok", "Done", "Risk score calculated from the findings above.");
+      liveItem("analyst", "Asking the AI analyst to weigh the message and the evidence", "It can raise the risk but never lower it…");
+    }
+    if (ev.stage === "explaining") {
+      for (const k of ["scoring", "analyst"]) {
+        const s = state.live.get(k);
+        if (s && s.classList.contains("running")) liveFinish(s, "ok", "Done", k === "analyst" ? "The analyst has weighed in." : "Risk score calculated from the findings above.");
+      }
       liveItem("explaining", "Writing the explanation", "Putting it in plain words…");
     }
   } else if (ev.type === "claims") {
@@ -287,6 +294,7 @@ function renderResult(v) {
     el("li", {}, el("span", { class: "sev " + r.severity }, SEV_LABEL[r.severity] || r.severity), el("span", {}, r.message))));
   $("no-reasons").hidden = (v.reasons || []).length > 0;
 
+  renderAnalyst(v);
   renderScamType(v.scam_type);
   renderEvidence(v.evidence || []);
   $("report").value = v.explanation ? v.explanation.report_draft : "";
@@ -295,6 +303,16 @@ function renderResult(v) {
   $("result").hidden = false;
   $("verdict-title").focus();
   $("verdict-card").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderAnalyst(v) {
+  const card = $("analyst-card");
+  card.hidden = !v.analyst;
+  if (!v.analyst) return;
+  $("sc-evidence").textContent = String(v.evidence_score ?? v.score);
+  $("sc-analyst").textContent = String(v.analyst.risk);
+  $("sc-final").textContent = String(v.score);
+  $("analyst-reasons").replaceChildren(...v.analyst.reasons.map((r) => el("li", {}, el("span", {}, r))));
 }
 
 function renderScamType(t) {

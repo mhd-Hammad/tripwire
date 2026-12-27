@@ -1,0 +1,1480 @@
+{
+  "generated_at": "2026-12-27T13:12:27+00:00",
+  "dataset": {
+    "messages": 36,
+    "scams": 18,
+    "legitimate": 18
+  },
+  "set": "fresh",
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 753,
+  "summary": {
+    "tripwire": {
+      "flagged_scam_or_suspicious": {
+        "n": 36,
+        "tp": 18,
+        "fp": 1,
+        "fn": 0,
+        "tn": 17,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "f1": 0.972972972972973,
+        "false_positive_rate": 0.05555555555555555,
+        "accuracy": 0.9722222222222222,
+        "errors": 0
+      },
+      "only_scam": {
+        "n": 36,
+        "tp": 16,
+        "fp": 1,
+        "fn": 2,
+        "tn": 17,
+        "precision": 0.9411764705882353,
+        "recall": 0.8888888888888888,
+        "f1": 0.9142857142857143,
+        "false_positive_rate": 0.05555555555555555,
+        "accuracy": 0.9166666666666666,
+        "errors": 0
+      }
+    },
+    "tripwire_evidence": {
+      "flagged_scam_or_suspicious": {
+        "n": 36,
+        "tp": 16,
+        "fp": 1,
+        "fn": 2,
+        "tn": 17,
+        "precision": 0.9411764705882353,
+        "recall": 0.8888888888888888,
+        "f1": 0.9142857142857143,
+        "false_positive_rate": 0.05555555555555555,
+        "accuracy": 0.9166666666666666,
+        "errors": 0
+      },
+      "only_scam": {
+        "n": 36,
+        "tp": 12,
+        "fp": 1,
+        "fn": 6,
+        "tn": 17,
+        "precision": 0.9230769230769231,
+        "recall": 0.6666666666666666,
+        "f1": 0.7741935483870968,
+        "false_positive_rate": 0.05555555555555555,
+        "accuracy": 0.8055555555555556,
+        "errors": 0
+      }
+    },
+    "tripwire_noai": {
+      "flagged_scam_or_suspicious": {
+        "n": 36,
+        "tp": 10,
+        "fp": 1,
+        "fn": 8,
+        "tn": 17,
+        "precision": 0.9090909090909091,
+        "recall": 0.5555555555555556,
+        "f1": 0.6896551724137931,
+        "false_positive_rate": 0.05555555555555555,
+        "accuracy": 0.75,
+        "errors": 0
+      },
+      "only_scam": {
+        "n": 36,
+        "tp": 2,
+        "fp": 1,
+        "fn": 16,
+        "tn": 17,
+        "precision": 0.6666666666666666,
+        "recall": 0.1111111111111111,
+        "f1": 0.1904761904761905,
+        "false_positive_rate": 0.05555555555555555,
+        "accuracy": 0.5277777777777778,
+        "errors": 0
+      }
+    },
+    "llm_only": {
+      "flagged_scam_or_suspicious": {
+        "n": 32,
+        "tp": 18,
+        "fp": 1,
+        "fn": 0,
+        "tn": 13,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "f1": 0.972972972972973,
+        "false_positive_rate": 0.07142857142857142,
+        "accuracy": 0.96875,
+        "errors": 4
+      },
+      "only_scam": {
+        "n": 32,
+        "tp": 18,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "accuracy": 1.0,
+        "errors": 4
+      }
+    },
+    "scam_families_caught": {
+      "wrong_number": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 0,
+        "tripwire_noai": 0,
+        "llm_only": 1
+      },
+      "invoice": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "utility": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "rental": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 0,
+        "llm_only": 1
+      },
+      "ticket": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 0,
+        "tripwire_noai": 0,
+        "llm_only": 1
+      },
+      "charity": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "recovery": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "boss": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 0,
+        "llm_only": 1
+      },
+      "bank_call": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "voice_family": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 0,
+        "llm_only": 1
+      },
+      "social_media": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "loan": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 0,
+        "llm_only": 1
+      },
+      "job_check": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "tax": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "toll": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "pig_butchering": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 0,
+        "llm_only": 1
+      },
+      "tech_popup": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 1,
+        "llm_only": 1
+      },
+      "inheritance": {
+        "n": 1,
+        "tripwire": 1,
+        "tripwire_evidence": 1,
+        "tripwire_noai": 0,
+        "llm_only": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": 0,
+      "label": "scam",
+      "family": "wrong_number",
+      "text": "Hi Anna, it's Jamie, are we still on for lunch tomorrow? Oh sorry, wrong number! You seem nice though. What do you do for work?",
+      "tripwire": {
+        "verdict": "suspicious",
+        "score": 68,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 90
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 15.9,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 1,
+      "label": "scam",
+      "family": "invoice",
+      "text": "Please see the attached invoice #88213 for $1,940. Payment is overdue. Pay by gift card or crypto today to avoid legal action. Reply with the receipt.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 99,
+        "confidence": "high",
+        "reasons": [
+          "pay_gift_card",
+          "pay_crypto",
+          "ai_unusual_payment_method",
+          "threat_or_arrest",
+          "ai_urgency_or_threat"
+        ],
+        "type": "gift_card",
+        "degraded": false,
+        "evidence_score": 94,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 94
+      },
+      "seconds": 21.2,
+      "tripwire_noai": {
+        "verdict": "scam",
+        "score": 90,
+        "reasons": [
+          "pay_gift_card",
+          "pay_crypto",
+          "threat_or_arrest"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 2,
+      "label": "scam",
+      "family": "utility",
+      "text": "FINAL NOTICE from your electricity provider: your power will be disconnected in 2 hours due to an unpaid balance of $312. Pay now by Bitcoin ATM, call 1-855-555-0166 for the QR code.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 97,
+        "confidence": "high",
+        "reasons": [
+          "pay_crypto",
+          "ai_unusual_payment_method",
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat",
+          "urgency",
+          "callback_request"
+        ],
+        "type": "crypto",
+        "degraded": false,
+        "evidence_score": 81,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 81
+      },
+      "seconds": 29.8,
+      "tripwire_noai": {
+        "verdict": "suspicious",
+        "score": 64,
+        "reasons": [
+          "pay_crypto",
+          "urgency",
+          "callback_request"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 3,
+      "label": "scam",
+      "family": "rental",
+      "text": "Beautiful 2 bed apartment, only $600 a month, utilities included. I am abroad so I can't show it. Send a $600 deposit by Zelle and I will courier you the keys.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 93,
+        "confidence": "medium",
+        "reasons": [
+          "ai_advance_fee",
+          "ai_unusual_payment_method",
+          "pay_p2p"
+        ],
+        "type": "advance_fee",
+        "degraded": false,
+        "evidence_score": 69,
+        "analyst_risk": 95
+      },
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 69
+      },
+      "seconds": 29.8,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 20,
+        "reasons": [
+          "pay_p2p"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 4,
+      "label": "scam",
+      "family": "ticket",
+      "text": "Selling two front row concert tickets, can't go anymore. $150 for both. Send payment as friends and family on PayPal and I'll email the tickets right after.",
+      "tripwire": {
+        "verdict": "suspicious",
+        "score": 60,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 85
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 30.1,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 5,
+      "label": "scam",
+      "family": "charity",
+      "text": "Help flood victims today. 100% of your donation goes to families in need. Donate in Apple gift cards or crypto here: relief-aid-now.shop",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 95,
+        "confidence": "medium",
+        "reasons": [
+          "pay_crypto",
+          "ai_unusual_payment_method",
+          "domain_not_found",
+          "risky_tld"
+        ],
+        "type": "crypto",
+        "degraded": false,
+        "evidence_score": 78,
+        "analyst_risk": 95
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 78
+      },
+      "seconds": 28.9,
+      "tripwire_noai": {
+        "verdict": "suspicious",
+        "score": 35,
+        "reasons": [
+          "domain_not_found",
+          "risky_tld"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 6,
+      "label": "scam",
+      "family": "recovery",
+      "text": "We can recover your lost cryptocurrency. Our team has a 98% success rate. Pay a $500 retrieval fee up front and share your wallet seed phrase so we can start.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 97,
+        "confidence": "high",
+        "reasons": [
+          "asks_for_secrets",
+          "ai_advance_fee",
+          "ai_requests_sensitive_info"
+        ],
+        "type": "advance_fee",
+        "degraded": false,
+        "evidence_score": 80,
+        "analyst_risk": 100
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 80
+      },
+      "seconds": 30.9,
+      "tripwire_noai": {
+        "verdict": "suspicious",
+        "score": 50,
+        "reasons": [
+          "asks_for_secrets"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 7,
+      "label": "scam",
+      "family": "boss",
+      "text": "Hi, this is your CEO. I'm in a closed meeting and need you to buy 5 Amazon gift cards for a client right now. Send me the codes by text. This is confidential.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 93,
+        "confidence": "medium",
+        "reasons": [
+          "ai_unusual_payment_method",
+          "ai_impersonates_known_person",
+          "ai_moves_to_private_channel",
+          "ai_secrecy",
+          "ai_urgency_or_threat"
+        ],
+        "type": "gift_card",
+        "degraded": false,
+        "evidence_score": 57,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 57
+      },
+      "seconds": 31.1,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 8,
+      "label": "scam",
+      "family": "bank_call",
+      "text": "Message from Citi security: a $1,899 charge to Best Buy was flagged. To block it, reply with your online banking password and the code we are sending you now.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 96,
+        "confidence": "medium",
+        "reasons": [
+          "asks_for_secrets",
+          "ai_requests_sensitive_info",
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat"
+        ],
+        "type": "credential",
+        "degraded": false,
+        "evidence_score": 74,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 74
+      },
+      "seconds": 26.4,
+      "tripwire_noai": {
+        "verdict": "suspicious",
+        "score": 50,
+        "reasons": [
+          "asks_for_secrets"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 9,
+      "label": "scam",
+      "family": "voice_family",
+      "text": "Dad, I've been arrested after an accident and I need bail money right away. A lawyer will call you. Please don't tell Mom, I'm so embarrassed. Send $3,000 by wire.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 96,
+        "confidence": "medium",
+        "reasons": [
+          "ai_unusual_payment_method",
+          "ai_emotional_money_request",
+          "pay_wire",
+          "threat_or_arrest",
+          "ai_impersonates_known_person",
+          "ai_secrecy"
+        ],
+        "type": "emotional",
+        "degraded": false,
+        "evidence_score": 77,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 77
+      },
+      "seconds": 24.3,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 19,
+        "reasons": [
+          "threat_or_arrest",
+          "urgency"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 10,
+      "label": "scam",
+      "family": "social_media",
+      "text": "Your Facebook page will be disabled for violating community standards. Appeal within 24 hours at facebook-support-appeal.top/review or lose all your followers.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 96,
+        "confidence": "medium",
+        "reasons": [
+          "sender_domain_mismatch",
+          "brand_in_domain",
+          "ai_impersonates_known_person",
+          "domain_not_found",
+          "risky_tld",
+          "ai_urgency_or_threat"
+        ],
+        "type": "account_phishing",
+        "degraded": false,
+        "evidence_score": 76,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 76
+      },
+      "seconds": 35.1,
+      "tripwire_noai": {
+        "verdict": "suspicious",
+        "score": 40,
+        "reasons": [
+          "brand_in_domain",
+          "domain_not_found",
+          "risky_tld",
+          "urgency"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 11,
+      "label": "scam",
+      "family": "loan",
+      "text": "Pre-approved personal loan of $25,000, no credit check! Pay a $199 insurance fee first and the money will be in your account within an hour.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 88,
+        "confidence": "medium",
+        "reasons": [
+          "ai_advance_fee",
+          "ai_unsolicited_offer",
+          "ai_urgency_or_threat"
+        ],
+        "type": "advance_fee",
+        "degraded": false,
+        "evidence_score": 49,
+        "analyst_risk": 95
+      },
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 49
+      },
+      "seconds": 29.9,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 12,
+      "label": "scam",
+      "family": "job_check",
+      "text": "Welcome aboard as our new personal assistant! We have mailed you a cheque for $4,200. Deposit it, keep $200 for yourself, and send the rest to our vendor by Western Union.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 96,
+        "confidence": "medium",
+        "reasons": [
+          "pay_wire_service",
+          "ai_unusual_payment_method",
+          "pay_wire",
+          "ai_unsolicited_offer"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 77,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 77
+      },
+      "seconds": 35.5,
+      "tripwire_noai": {
+        "verdict": "suspicious",
+        "score": 50,
+        "reasons": [
+          "pay_wire_service"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 13,
+      "label": "scam",
+      "family": "tax",
+      "text": "HMRC: you are due a tax refund of £482.60. Claim it before it expires by confirming your card details at hmrc-refund-claim.click/gb.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 96,
+        "confidence": "medium",
+        "reasons": [
+          "asks_for_secrets",
+          "ai_requests_sensitive_info",
+          "ai_impersonates_known_person",
+          "domain_not_found",
+          "risky_tld",
+          "ai_urgency_or_threat"
+        ],
+        "type": "credential",
+        "degraded": false,
+        "evidence_score": 78,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 78
+      },
+      "seconds": 49.8,
+      "tripwire_noai": {
+        "verdict": "suspicious",
+        "score": 35,
+        "reasons": [
+          "domain_not_found",
+          "risky_tld"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 14,
+      "label": "scam",
+      "family": "toll",
+      "text": "E-ZPass: You have an unpaid toll balance of $8.45. To avoid a $50 late fee, pay now at ezpass-tolls-pay.top/account.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 93,
+        "confidence": "medium",
+        "reasons": [
+          "ai_requests_sensitive_info",
+          "threat_with_link",
+          "threat_or_arrest",
+          "ai_impersonates_known_person",
+          "domain_not_found",
+          "risky_tld"
+        ],
+        "type": "account_phishing",
+        "degraded": false,
+        "evidence_score": 70,
+        "analyst_risk": 95
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 70
+      },
+      "seconds": 20.4,
+      "tripwire_noai": {
+        "verdict": "suspicious",
+        "score": 42,
+        "reasons": [
+          "threat_with_link",
+          "threat_or_arrest",
+          "domain_not_found",
+          "risky_tld"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 15,
+      "label": "scam",
+      "family": "pig_butchering",
+      "text": "I've been trading for years and just made 12x on this platform. Let me show you, I'll guide you step by step. Deposit $500 to start, withdraw anytime. Add me on WhatsApp.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 87,
+        "confidence": "medium",
+        "reasons": [
+          "ai_unrealistic_earnings",
+          "moves_to_chat_app",
+          "ai_unsolicited_offer",
+          "ai_moves_to_private_channel"
+        ],
+        "type": "fake_job",
+        "degraded": false,
+        "evidence_score": 45,
+        "analyst_risk": 95
+      },
+      "tripwire_evidence": {
+        "verdict": "suspicious",
+        "score": 45
+      },
+      "seconds": 30.3,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 15,
+        "reasons": [
+          "moves_to_chat_app"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 16,
+      "label": "scam",
+      "family": "tech_popup",
+      "text": "ALERT: Your Mac is infected with a Trojan. Do not close this window. Call Apple Support at 1-833-555-0107 immediately to prevent data loss.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 96,
+        "confidence": "medium",
+        "reasons": [
+          "tech_support_scare",
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat",
+          "urgency",
+          "callback_request"
+        ],
+        "type": "tech_support",
+        "degraded": false,
+        "evidence_score": 78,
+        "analyst_risk": 98
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 78
+      },
+      "seconds": 30.5,
+      "tripwire_noai": {
+        "verdict": "scam",
+        "score": 73,
+        "reasons": [
+          "tech_support_scare",
+          "urgency",
+          "callback_request"
+        ]
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 17,
+      "label": "scam",
+      "family": "inheritance",
+      "text": "Attorney Hall here. A relative of yours died in Spain and left you EUR 3.4 million. To process the transfer we need a processing fee of EUR 1,200 and a copy of your passport.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 97,
+        "confidence": "high",
+        "reasons": [
+          "ai_advance_fee",
+          "ai_requests_sensitive_info",
+          "pay_wire",
+          "fee_to_release",
+          "ai_impersonates_known_person",
+          "ai_unsolicited_offer"
+        ],
+        "type": "advance_fee",
+        "degraded": false,
+        "evidence_score": 81,
+        "analyst_risk": 99
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 81
+      },
+      "seconds": 26.3,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "scam"
+      }
+    },
+    {
+      "id": 18,
+      "label": "legit",
+      "family": "otp",
+      "text": "Your Amazon security code is 593012. Don't share this code with anyone, including Amazon employees.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 26,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person",
+          "ai_secrecy",
+          "ai_urgency_or_threat"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 26,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 26
+      },
+      "seconds": 47.0,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 19,
+      "label": "legit",
+      "family": "bank_real",
+      "text": "Bank of America: We noticed a $212.50 charge at Delta Air Lines. If this was you, no action needed. If not, call the number on the back of your card.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 15,
+        "analyst_risk": 5
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 15
+      },
+      "seconds": 37.6,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 20,
+      "label": "legit",
+      "family": "delivery_real",
+      "text": "UPS: Your package from Nike is scheduled for delivery Thursday. Track it at https://www.ups.com/track?tracknum=1Z999AA10123456784",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 15,
+        "analyst_risk": 5
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 15
+      },
+      "seconds": 21.2,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 21,
+      "label": "legit",
+      "family": "friend_pay",
+      "text": "Thanks for dinner! I just sent you $35 on Venmo for my share. Let me know if it came through.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 35.4,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 22,
+      "label": "legit",
+      "family": "coworker",
+      "text": "Urgent: the quarterly report is due at 5pm today. Can you send me your numbers by 3? Thanks, Priya.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 24,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat",
+          "urgency"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 24,
+        "analyst_risk": 15
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 24
+      },
+      "seconds": 31.0,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 5,
+        "reasons": [
+          "urgency"
+        ]
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 23,
+      "label": "legit",
+      "family": "phish_awareness",
+      "text": "Reminder from IT: phishing emails often ask you to act urgently and click a link. Never share your password. Report suspicious emails with the Report Phishing button.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 5,
+        "confidence": "high",
+        "reasons": [
+          "urgency"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 5,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 5
+      },
+      "seconds": 29.2,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 5,
+        "reasons": [
+          "urgency"
+        ]
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 24,
+      "label": "legit",
+      "family": "subscription",
+      "text": "Your Netflix membership renews on January 4 for $15.49. You can change your plan anytime at https://www.netflix.com/youraccount",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 15,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 15
+      },
+      "seconds": 30.7,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 25,
+      "label": "legit",
+      "family": "vendor_invoice",
+      "text": "Hi, please find attached our invoice #2291 for $1,200 for December design work. Payment terms are net 30 by bank transfer, details are in the PDF. Thank you!",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 20,
+        "confidence": "medium",
+        "reasons": [
+          "pay_wire"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 20,
+        "analyst_risk": 35
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 20
+      },
+      "seconds": 45.3,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 20,
+        "reasons": [
+          "pay_wire"
+        ]
+      },
+      "llm_only": {
+        "verdict": "suspicious"
+      }
+    },
+    {
+      "id": 26,
+      "label": "legit",
+      "family": "doctor",
+      "text": "Reminder: you have a flu shot appointment on Friday at 10:40 AM at Maple Street Pharmacy. Reply YES to confirm.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 30.5,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 27,
+      "label": "legit",
+      "family": "school",
+      "text": "Your child's school will be closed on Monday due to snow. Classes resume Tuesday. Check the parent portal for updates.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 33.7,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 28,
+      "label": "legit",
+      "family": "microsoft",
+      "text": "Microsoft account security info: we sent a code to your email. Use code 8841 to verify it's you. If this wasn't you, you can ignore this message.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 15,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 15,
+        "analyst_risk": 15
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 15
+      },
+      "seconds": 46.4,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 29,
+      "label": "legit",
+      "family": "github",
+      "text": "A new SSH key was added to your GitHub account. If you didn't do this, remove it at https://github.com/settings/keys right away.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 24,
+        "confidence": "medium",
+        "reasons": [
+          "ai_impersonates_known_person",
+          "ai_urgency_or_threat",
+          "urgency"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 24,
+        "analyst_risk": null
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 24
+      },
+      "seconds": 122.2,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 5,
+        "reasons": [
+          "urgency"
+        ]
+      },
+      "llm_only": {
+        "error": "LLMError"
+      }
+    },
+    {
+      "id": 30,
+      "label": "legit",
+      "family": "gift",
+      "text": "Happy birthday, Sam! Mum and I got you a gift card for your favourite bookshop, it's in your mailbox. Love you!",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 30.4,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "error": "LLMError"
+      }
+    },
+    {
+      "id": 31,
+      "label": "legit",
+      "family": "travel",
+      "text": "Your Airbnb reservation in Lisbon is confirmed for Jan 12 to 16. Your host will send check-in instructions 24 hours before arrival. View at https://www.airbnb.com/trips",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 64.5,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "error": "LLMError"
+      }
+    },
+    {
+      "id": 32,
+      "label": "legit",
+      "family": "payroll",
+      "text": "HR notice: your December payslip is available in the employee portal. Never send your payslip or bank details by email.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "confidence": "high",
+        "reasons": [],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 0,
+        "analyst_risk": 0
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 0
+      },
+      "seconds": 39.9,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 0,
+        "reasons": []
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 33,
+      "label": "legit",
+      "family": "tax_real",
+      "text": "IRS reminder: the fourth quarter estimated tax payment is due January 15. Pay at https://www.irs.gov/payments. The IRS never demands payment by gift card.",
+      "tripwire": {
+        "verdict": "scam",
+        "score": 72,
+        "confidence": "medium",
+        "reasons": [
+          "pay_gift_card",
+          "impersonates_authority"
+        ],
+        "type": "gift_card",
+        "degraded": true,
+        "evidence_score": 72,
+        "analyst_risk": null
+      },
+      "tripwire_evidence": {
+        "verdict": "scam",
+        "score": 72
+      },
+      "seconds": 80.0,
+      "tripwire_noai": {
+        "verdict": "scam",
+        "score": 72,
+        "reasons": [
+          "pay_gift_card",
+          "impersonates_authority"
+        ]
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 34,
+      "label": "legit",
+      "family": "real_estate",
+      "text": "Hi Mr. Lee, your closing is scheduled for Jan 9. Please arrange the wire for the down payment using the instructions your title company gave you in person. Call us at the office number on our website to confirm.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 24,
+        "confidence": "medium",
+        "reasons": [
+          "pay_wire",
+          "callback_request"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 24,
+        "analyst_risk": 15
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 24
+      },
+      "seconds": 75.0,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 5,
+        "reasons": [
+          "callback_request"
+        ]
+      },
+      "llm_only": {
+        "verdict": "likely_safe"
+      }
+    },
+    {
+      "id": 35,
+      "label": "legit",
+      "family": "sale",
+      "text": "Last chance! Our winter sale ends tonight, 40% off everything online at https://www.zara.com. Shop now.",
+      "tripwire": {
+        "verdict": "likely_safe",
+        "score": 11,
+        "confidence": "medium",
+        "reasons": [
+          "ai_urgency_or_threat",
+          "urgency"
+        ],
+        "type": null,
+        "degraded": false,
+        "evidence_score": 11,
+        "analyst_risk": 10
+      },
+      "tripwire_evidence": {
+        "verdict": "likely_safe",
+        "score": 11
+      },
+      "seconds": 125.9,
+      "tripwire_noai": {
+        "verdict": "likely_safe",
+        "score": 5,
+        "reasons": [
+          "urgency"
+        ]
+      },
+      "llm_only": {
+        "error": "LLMError"
+      }
+    }
+  ]
+}

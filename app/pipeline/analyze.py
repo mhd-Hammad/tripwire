@@ -12,6 +12,7 @@ from app.llm import LLMClient
 from app.models import ExtractedClaims, Verdict
 from app.pipeline.domain_age import check_domain_age
 from app.pipeline.evidence import Evidence
+from app.pipeline.analyst import ask_analyst, combine
 from app.pipeline.explainer import explain
 from app.pipeline.extractor import ExtractionError, extract
 from app.pipeline.lookalike import check_lookalike
@@ -105,6 +106,7 @@ async def analyze(
     image_mime: str = "image/png",
     tools: Tools | None = None,
     with_explanation: bool = True,
+    with_analyst: bool = True,
     on_event: EventSink | None = None,
 ) -> Verdict:
     """Run the investigation. on_event receives progress events (see docs in the API) as work happens."""
@@ -149,12 +151,34 @@ async def analyze(
     evidence.append(await _instant("ai_tactics", "message", read_tactics(claims), emit))
     await emit({"type": "stage", "stage": "scoring"})
     verdict = score(claims, evidence)
+    verdict.evidence_score = verdict.score
+    if with_analyst and not claims.degraded:
+        await emit({"type": "stage", "stage": "analyst"})
+        opinion = await ask_analyst(client, claims, evidence, verdict.score)
+        if opinion:
+            verdict.analyst = opinion
+            verdict = _apply_analyst(verdict, opinion.risk)
     if verdict.verdict != "likely_safe":
         verdict.scam_type = classify(signal_codes(evidence, {r.code for r in verdict.reasons}), claims)
     if with_explanation:
         await emit({"type": "stage", "stage": "explaining"})
         verdict.explanation = await explain(client, verdict)
     return verdict
+
+
+def _apply_analyst(v: Verdict, analyst_risk: int) -> Verdict:
+    """Combine the evidence score with the analyst's risk and re-derive the verdict from the same thresholds."""
+    from app.pipeline.scoring import SCAM_AT, SUSPICIOUS_AT
+
+    final = combine(v.score, analyst_risk)
+    v.score = final
+    if final >= SCAM_AT:
+        v.verdict = "scam"
+    elif final >= SUSPICIOUS_AT:
+        v.verdict = "suspicious"
+    else:
+        v.verdict = "likely_safe"
+    return v
 
 
 def _dedupe_lookups(evidence: list[Evidence]) -> list[Evidence]:

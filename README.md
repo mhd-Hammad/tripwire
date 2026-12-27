@@ -8,7 +8,7 @@ ForgeHacks December 2026 · Track: AI + Cybersecurity · Built December 26 to 27
 
 **Live demo:** _add the deployed link here_
 
-Two ways to use it: **check a message** (paste text or upload a screenshot), or **Live call guard**, which listens to a suspicious phone call on speaker and warns you in real time. Tripwire does not just ask a chatbot "is this a scam?". It reads the message, opens the links in a locked-down browser on its own server, checks how old the website is and who vouches for it, compares names against real brands, and scans the wording. Fixed scoring rules turn those findings into a verdict. The AI is used to read the message and to write the explanation, never to decide the verdict.
+Two ways to use it: **check a message** (paste text or upload a screenshot), or **Live call guard**, which listens to a suspicious phone call on speaker and warns you in real time. Tripwire does not just ask a chatbot "is this a scam?". It reads the message, opens the links in a locked-down browser on its own server, checks how old the website is and who vouches for it, compares names against real brands, and scans the wording. Fixed scoring rules turn those findings into an evidence score. Then an **AI analyst** reads the message together with that evidence and gives its own judgement. The analyst can only raise the risk, never lower it, so a message cannot talk its way to "safe". The AI also reads the message at the start and writes the explanation at the end.
 
 ## Why it exists
 
@@ -39,8 +39,9 @@ Scam messages are written to be believed. People who are tired, rushed or less u
 1. **AI reading step** (Gemini): who the message claims to be, brands, payment requests, and which of 10 fixed manipulation tactics it uses. Links, phone numbers and emails come from pattern matching instead, so the AI can neither drop nor invent them.
 2. **Evidence tools**, in parallel, each isolated with a timeout: redirect tracer, website age, certificate, look-alike brands, message rules, QR codes, AI tactics.
 3. **Scoring engine**: every signal has a weight and weights combine as independent evidence. Scam from 70, suspicious from 35. Every point traces back to a named signal.
-4. **Scam type**: fixed rules pick the family from the signals.
-5. **Explainer** (Gemini): it never sees the message text, cannot change the verdict, and its output is checked (no links, no "this is safe" for a scam). If anything is off, a fixed template is used.
+4. **AI analyst** (Gemini): reads the message (as untrusted data) together with the findings of the real checks and returns its own risk figure and reasons. Its opinion counts only above the midpoint and only adds to the evidence score. Both numbers and the combined score are shown on the result page.
+5. **Scam type**: fixed rules pick the family from the signals.
+6. **Explainer** (Gemini): it never sees the message text, cannot change the verdict, and its output is checked (no links, no "this is safe" for a scam). If anything is off, a fixed template is used.
 
 ### Live call guard
 
@@ -50,15 +51,16 @@ In a scripted tech-support demo the score goes 0, 76 (a fake virus alert, 8 seco
 
 ## How it is tested, and what the results say
 
-445 automated tests, plus a benchmark of 84 hand-written messages (scams and tricky legitimate ones such as bank alerts, 2FA codes and invoices) compared with a plain "ask the same model" baseline. Full tables and the limits are in [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
+472 automated tests, plus a benchmark of 120 hand-written messages in three sets (scams, and tricky legitimate ones such as bank alerts, 2FA codes and invoices) compared with a plain "ask the same model" baseline. Full tables, errors and limits are in [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
 
-| Held-out set (24 messages, written after tuning) | Scams caught | Legitimate wrongly flagged |
+| Fresh set (36 messages, written after the design was fixed) | Scams caught | Legitimate wrongly flagged |
 |---|---|---|
-| Tripwire | 10 of 12 | 1 of 12 |
-| Tripwire without the AI reading step | 7 of 12 | 0 of 12 |
-| Plain LLM prompt, same model | 12 of 12 | 0 of 12 |
+| Tripwire (checks + AI analyst) | 18 of 18 | 1 of 18 |
+| Tripwire, fixed checks alone | 16 of 18 | 1 of 18 |
+| Tripwire with no AI at all | 10 of 18 | 1 of 18 |
+| Plain LLM prompt, same model | 18 of 18 | 1 of 14 answered |
 
-**What this means, honestly:** a plain prompt to a modern model is a strong detector and beat Tripwire on this small held-out set. Tripwire's value is not a higher score. It gives evidence you can check, explains each point, still works at reduced strength with the AI step off, and does not let a model's opinion alone decide. Its known weakness is scams that rely only on emotional persuasion, with no link, brand or payment demand. The benchmark also drove a real fix: the first run missed 7 of 30 wording-only scams, which led to the fixed-list tactics step. The development-set numbers are optimistic because rules were tuned on them. A prompt-injection test (scams with a hijack sentence appended) did not change Tripwire's results, and the plain prompt was not fooled either.
+**What this means, honestly:** a plain prompt to a modern model is a strong detector, and so is Tripwire once its AI analyst weighs the real evidence: they are level on the fresh set. The honest story is how we got there. The fixed checks alone caught 16 of 18 on this set, 10 of 12 on the held-out set, and missed the scams that rely on persuasion alone. Adding the analyst fixed those, and because it can only add to the score, it did not make the system easier to fool. The analyst's design was chosen while looking at the first two sets, so only the fresh set is a fair test, and it is small: one message moves a number by 3 to 6 points. On the fresh set the free model quota ran out near the end, so the baseline failed on 4 messages and the analyst was unavailable for 2. Tripwire's extra value over a plain prompt is evidence you can check (real link, website-age and certificate checks), an explanation for every point, a verdict a message cannot talk down, and graceful behavior when the model is unavailable.
 
 ## Privacy and security
 
@@ -80,7 +82,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env        # then put your Gemini API key in .env
 uvicorn app.main:app --reload
 # open http://localhost:8000
-pytest                      # 445 tests, no network or key needed
+pytest                      # 472 tests, no network or key needed
 python -m benchmark.run --set heldout   # needs the key
 ```
 
@@ -102,7 +104,7 @@ app/live.py            live call guard (WebSocket session, alerts)
 app/pipeline/          extractor, evidence tools, scoring, scam types, explainer, analyze
 app/static/            the web page
 benchmark/             messages, runner, results, report
-tests/                 445 tests
+tests/                 472 tests
 ```
 
 ## Limits

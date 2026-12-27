@@ -25,10 +25,10 @@ Upload `docs/submission/parking-notice-qr.png`:
 "Screenshots too. This fake parking fine hides its link in a QR code. Tripwire decodes it and investigates the link like any other."
 
 ## 2:15 to 2:35 Not just a wrapper (show docs/architecture.png)
-"The AI reads the message and writes the explanation, but it does not decide. Links and numbers come from pattern matching, so the AI can't invent them. The verdict comes from fixed scoring rules over real evidence, and every point traces to a finding."
+"Real checks and fixed rules produce an evidence score. Then an AI analyst reads the message together with that evidence and gives its own opinion. It can raise the risk but never lower it, so a message can't talk its way to safe. Links and numbers come from pattern matching, so the AI can't invent them."
 
 ## 2:35 to 2:55 Honest results (show benchmark/RESULTS.md, held-out table)
-"We tested 84 hand-written messages. On our held-out set it caught 10 of 12 scams with one false alarm. A plain prompt to the same model scored higher, so we are not claiming a better score. What Tripwire adds is evidence you can check and a live, explainable verdict."
+"We tested 120 hand-written messages. The fixed checks alone missed scams that rely on persuasion, so we added the AI analyst. On a fresh set written after the design was fixed it caught 18 of 18 scams with one false alarm, level with a plain prompt to the same model. So we are not claiming a higher score. What Tripwire adds is evidence you can check and an explainable verdict."
 
 ## 2:55 to 3:00 Close
 "Tripwire: check it before you click, and before you pay."

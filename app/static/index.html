@@ -121,7 +121,7 @@
           <li>
             <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="p-stroke" d="M10 44a22 22 0 0 1 44 0"/><line class="p-stroke" x1="32" y1="44" x2="44" y2="26"/><circle class="p-dot" cx="32" cy="44" r="4"/></svg>
             <h3>Scores the evidence</h3>
-            <p>Fixed rules weigh every finding, so the verdict is never just an AI's opinion. The AI only writes the explanation.</p>
+            <p>Fixed rules weigh every finding. Then an AI analyst reads the message together with that evidence. It can raise the risk but never lower it.</p>
           </li>
         </ol>
       </section>
@@ -162,6 +162,13 @@
           <ol id="scam-how" class="how-list"></ol>
           <p class="hint">General information about this type of scam, not a finding about this message.</p>
         </div>
+      </section>
+
+      <section id="analyst-card" class="card analyst" hidden aria-labelledby="analyst-title">
+        <h3 id="analyst-title">What the AI analyst concluded</h3>
+        <p class="scores"><span>Fixed checks <strong id="sc-evidence">0</strong>/100</span><span>AI analyst <strong id="sc-analyst">0</strong>/100</span><span>Combined <strong id="sc-final">0</strong>/100</span></p>
+        <ul id="analyst-reasons" class="reasons"></ul>
+        <p class="hint">The analyst reads the message together with the evidence. It can raise the risk but never lower it, so a message cannot talk its way to "safe".</p>
       </section>
 
       <div class="two">

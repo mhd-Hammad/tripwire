@@ -40,7 +40,7 @@ class Settings:
     max_upload_bytes: int = 5 * 1024 * 1024
     max_text_chars: int = 10_000
     rate_per_minute: int = 8  # analyses per client per minute
-    daily_cap: int = 200  # analyses per day for the whole service (protects the model quota)
+    daily_cap: int = 120  # analyses per day for the whole service; each uses about 3 model requests, and the free quota is about 500 a day
     max_concurrent: int = 3
     max_live_sessions: int = 20
     analysis_timeout_s: float = 90.0
@@ -54,7 +54,7 @@ class Settings:
             cache_enabled=os.environ.get("TRIPWIRE_CACHE", "0") == "1",
             cache_ttl_s=int(os.environ.get("TRIPWIRE_CACHE_TTL_S", "3600")),
             rate_per_minute=int(os.environ.get("TRIPWIRE_RATE_PER_MINUTE", "8")),
-            daily_cap=int(os.environ.get("TRIPWIRE_DAILY_CAP", "200")),
+            daily_cap=int(os.environ.get("TRIPWIRE_DAILY_CAP", "120")),
             max_concurrent=int(os.environ.get("TRIPWIRE_MAX_CONCURRENT", "3")),
             trust_proxy=os.environ.get("TRIPWIRE_TRUST_PROXY", "0") == "1",
         )

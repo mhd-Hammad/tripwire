@@ -17,7 +17,7 @@ _NEG = re.compile(r"(?:do not|don't|dont|never|won't|will not|should not|shouldn
 
 
 # "we will never ask you to move money, share your PIN": a warning, even with words in between
-_NEG_ASK = re.compile(r"\b(?:never|do not|don't|dont|won't|will not|should not|shouldn't)\b\W+(?:\w+\W+){0,2}?(?:ask|request|share|give|send|provide|disclose|tell|reveal|enter)\b", re.IGNORECASE)
+_NEG_ASK = re.compile(r"\b(?:never|do not|don't|dont|won't|will not|should not|shouldn't)\b\W+(?:\w+\W+){0,2}?(?:ask|request|share|give|send|provide|disclose|tell|reveal|enter|demand|require|accept|take|want)(?:s|es)?\b", re.IGNORECASE)
 
 
 def _warns_against(text: str, start: int) -> bool:
@@ -52,7 +52,7 @@ RULES: list[Rule] = [
     _r("pay_gift_card", "high", "It asks for payment or codes from gift cards, which scammers favor because they cannot be traced or reversed.",
        r"\b(?:pay|paid|payment)\b[^.!?\n]{0,60}\b(?:with|using|in|via|by)\b[^.!?\n]{0,15}\b(?:gift ?cards?|itunes cards?|google play cards?|steam cards?|prepaid cards?)\b"
        r"|\b(?:gift ?cards?|itunes cards?|google play cards?|steam cards?|prepaid cards?)\b[^.!?\n]{0,60}\b(?:codes?|pins?|serial|numbers?|photos?|pictures?|back of)\b"
-       r"|\b(?:buy|purchase|get|load)\b[^.!?\n]{0,40}\b(?:gift ?cards?|prepaid cards?)\b[^.!?\n]{0,40}\b(?:and|then)\b[^.!?\n]{0,20}\b(?:send|read|share|provide|give|forward|scratch|text|email)\b"),
+       r"|\b(?:buy|purchase|get|load)\b[^.!?\n]{0,40}\b(?:gift ?cards?|prepaid cards?)\b[^.!?\n]{0,40}\b(?:and|then)\b[^.!?\n]{0,20}\b(?:send|read|share|provide|give|forward|scratch|text|email)\b", negatable=True),
     _r("pay_crypto", "high", "It asks for payment in cryptocurrency, which cannot be reversed.",
        rf"\b{_PAY_VERB}\b[^.!?\n]{{0,60}}\b{_CRYPTO}\b|\b{_CRYPTO}\b[^.!?\n]{{0,40}}\b(?:wallet|address|atm|deposit|payment)\b"
        r"|\b(?:bc1[a-z0-9]{25,60}|0x[a-f0-9]{40})\b"),
