@@ -164,7 +164,7 @@ def check_lookalike(url_or_host: str, claimed_brands: Iterable[str] = ()) -> Evi
     label_tokens = [t for t in re.split(r"[-_]", label) if t]
     for brand in BRANDS:
         if is_official(host, brand):
-            ev.data["official_brand"] = brand
+            ev.data["official_brand"] = display_name(brand)
             continue
         hit = None
         for tok in label_tokens + ([label.replace("-", "")] if "-" in label else []):
@@ -210,7 +210,7 @@ def check_lookalike(url_or_host: str, claimed_brands: Iterable[str] = ()) -> Evi
         sigs.append(Signal(code="hyphen_heavy", severity="low", message="The website name is stuffed with hyphens."))
 
     ev.signals = _dedupe(sigs)
-    ev.data.update({"registered_domain": registered_domain(host), "brands_imitated": sorted(found_brands)})
+    ev.data.update({"registered_domain": registered_domain(host), "brands_imitated": sorted(display_name(b) for b in found_brands)})
     return ev
 
 

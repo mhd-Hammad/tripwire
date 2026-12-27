@@ -22,7 +22,7 @@ WEIGHTS: dict[str, int] = {
     "pay_gift_card": 70, "pay_crypto": 60, "pay_wire": 50, "pay_p2p": 20, "fee_to_release": 20,
     "asks_for_secrets": 50, "remote_access": 55, "tech_support_scare": 70, "secrecy": 20,
     "threat_or_arrest": 15, "urgency": 5, "too_good_to_be_true": 20, "impersonates_authority": 8,
-    "callback_request": 5, "premium_rate_number": 20, "moves_to_chat_app": 15,
+    "callback_request": 5, "premium_rate_number": 20, "moves_to_chat_app": 15, "scan_to_pay": 25,
     # who the link pretends to be
     "sender_domain_mismatch": 50, "lookalike_spelling": 60, "mixed_scripts": 65, "lookalike_letters": 60,
     "brand_in_subdomain": 60, "typosquat": 30, "brand_in_domain": 25, "risky_tld": 8, "deep_subdomains": 8,
@@ -33,7 +33,7 @@ WEIGHTS: dict[str, int] = {
     "tls_self_signed": 30, "tls_name_mismatch": 45, "tls_expired": 15, "tls_untrusted": 20, "tls_cert_brand_new": 5,
     # where the link really goes
     "private_target": 60, "ip_literal_host": 25, "punycode_host": 20, "link_shortener": 5, "many_redirects": 8,
-    "too_many_redirects": 20, "no_https": 8, "unreachable": 5, "bad_scheme": 20, "odd_port": 20,
+    "too_many_redirects": 20, "no_https": 8, "unreachable": 5, "domain_not_found": 8, "qr_code_link": 10, "bad_scheme": 20, "odd_port": 20,
 }
 
 MAX_REASONS = 6

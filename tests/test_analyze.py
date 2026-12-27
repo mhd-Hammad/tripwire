@@ -145,3 +145,8 @@ async def test_sender_email_at_lookalike_domain_is_flagged_but_free_mail_is_not(
 async def test_brands_mentioned_in_body_are_not_treated_as_the_sender():
     v = await analyze(llm(brands=["Apple"], claimed_sender=None), text="Join our store https://friendly-shop.example.com", tools=Spy().tools())
     assert "sender_domain_mismatch" not in {r.code for r in v.reasons}
+
+
+async def test_same_site_checked_twice_is_listed_once():
+    v = await analyze(llm(), text="Order at https://www.amazon.com/x, questions to support@amazon.com", tools=Spy().tools())
+    assert len([e for e in v.evidence if e.tool == "lookalike" and e.data.get("registered_domain") == "amazon.com"]) == 1
