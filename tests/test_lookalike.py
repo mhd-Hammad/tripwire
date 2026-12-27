@@ -72,9 +72,9 @@ def test_unknown_claimed_brand_is_ignored():
     assert "sender_domain_mismatch" not in codes("https://random-shop.top", ["Bob's Pizza"])
 
 
-def test_claimed_brand_and_imitation_do_not_double_count_the_same_brand():
-    c = codes("https://paypa1.com", ["PayPal"])
-    assert "lookalike_spelling" in c and "sender_domain_mismatch" not in c
+def test_imitating_the_claimed_brand_raises_both_signals():
+    # "this message is from PayPal" + "the link imitates PayPal" are two separate true facts
+    assert {"lookalike_spelling", "sender_domain_mismatch"} <= codes("https://paypa1.com", ["PayPal"])
 
 
 @pytest.mark.parametrize("name,brand", [("Google Play", "google"), ("PayPal Inc.", "paypal"), ("Chase Bank", "chase"),
@@ -113,3 +113,8 @@ def test_typo_is_medium_not_high_because_real_words_collide_with_brands():
     sev = {s.code: s.severity for s in check_lookalike("amazom.com").signals}
     assert sev["typosquat"] == "medium"
     assert {s.code: s.severity for s in check_lookalike("paypa1.com").signals}["lookalike_spelling"] == "high"
+
+
+def test_messages_use_readable_brand_names():
+    msgs = " ".join(s.message for s in check_lookalike("https://wellsfargo-secure-login.top", ["Wells Fargo"]).signals)
+    assert "Wells Fargo" in msgs and "wellsfargo" not in msgs.replace("wellsfargo-secure-login", "")

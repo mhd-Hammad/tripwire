@@ -83,3 +83,15 @@ RISKY_TLDS = {
 COMMON_WORDS = {
     "stream", "steal", "steak", "steams", "apply", "ample", "applet", "apples", "chases", "chaser", "chased", "googled",
 }
+
+_DISPLAY = {
+    "paypal": "PayPal", "ebay": "eBay", "linkedin": "LinkedIn", "whatsapp": "WhatsApp", "youtube": "YouTube",
+    "wellsfargo": "Wells Fargo", "bankofamerica": "Bank of America", "americanexpress": "American Express",
+    "tmobile": "T-Mobile", "usps": "USPS", "ups": "UPS", "irs": "the IRS", "att": "AT&T", "dhl": "DHL", "hsbc": "HSBC",
+    "usaa": "USAA", "docusign": "DocuSign", "metamask": "MetaMask", "cashapp": "Cash App", "capitalone": "Capital One",
+    "citibank": "Citibank", "fedex": "FedEx", "dropbox": "Dropbox", "coinbase": "Coinbase",
+}
+
+
+def display_name(brand: str) -> str:
+    return _DISPLAY.get(brand, brand.capitalize())

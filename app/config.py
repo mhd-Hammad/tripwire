@@ -38,6 +38,12 @@ class Settings:
     request_timeout_s: float = 60.0
     max_attempts_per_model: int = 3
     max_upload_bytes: int = 5 * 1024 * 1024
+    max_text_chars: int = 10_000
+    rate_per_minute: int = 8  # analyses per client per minute
+    daily_cap: int = 200  # analyses per day for the whole service (protects the model quota)
+    max_concurrent: int = 3
+    analysis_timeout_s: float = 90.0
+    trust_proxy: bool = False  # read the client address from X-Forwarded-For (only behind a proxy you control)
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -46,4 +52,8 @@ class Settings:
             cache_path=Path(os.environ.get("TRIPWIRE_CACHE_PATH", ".cache/llm.sqlite")),
             cache_enabled=os.environ.get("TRIPWIRE_CACHE", "0") == "1",
             cache_ttl_s=int(os.environ.get("TRIPWIRE_CACHE_TTL_S", "3600")),
+            rate_per_minute=int(os.environ.get("TRIPWIRE_RATE_PER_MINUTE", "8")),
+            daily_cap=int(os.environ.get("TRIPWIRE_DAILY_CAP", "200")),
+            max_concurrent=int(os.environ.get("TRIPWIRE_MAX_CONCURRENT", "3")),
+            trust_proxy=os.environ.get("TRIPWIRE_TRUST_PROXY", "0") == "1",
         )
