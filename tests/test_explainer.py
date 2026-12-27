@@ -82,7 +82,7 @@ async def test_extra_steps_with_links_or_junk_are_dropped_and_capped():
     c = FakeClient({"summary": "Fine.", "extra_steps": ["Visit www.fix-it.top", 5, "A", "B", "C", "D"]})
     e = await explain(c, verdict())
     extras = [s for s in e.steps if s in ("A", "B", "C", "D")]
-    assert extras == ["A", "B", "C"]
+    assert extras == ["A", "B"]
     assert not any("fix-it" in s for s in e.steps)
 
 
@@ -149,3 +149,19 @@ async def test_extra_steps_that_repeat_a_safety_step_are_dropped():
     e = await explain(c, verdict())
     assert "Tell a friend about this message." in e.steps
     assert not any(s.startswith("Do not click any links or call") for s in e.steps)
+
+
+def test_a_role_like_sender_is_not_named_as_a_company_to_contact():
+    v = verdict(claimed_sender="CEO")
+    assert "contact CEO" not in " ".join(safety_steps(v))
+    assert "details you already have" in " ".join(safety_steps(v))
+
+
+def test_known_brand_sender_is_named_properly():
+    assert "contact Wells Fargo using" in " ".join(safety_steps(verdict(claimed_sender="Wells Fargo Bank")))
+
+
+async def test_clean_result_gets_no_extra_model_advice():
+    c = FakeClient({"summary": "No warning signs were found.", "extra_steps": ["Stay vigilant always."]})
+    e = await explain(c, verdict("likely_safe", codes=()))
+    assert e.source == "model" and "Stay vigilant always." not in e.steps
