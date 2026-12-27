@@ -13,7 +13,7 @@ import re
 import unicodedata
 from collections.abc import Iterable
 
-from app.data.brands import ALIASES, BRANDS, COMMON_WORDS, KEYWORDS, RISKY_TLDS, TRUSTED_TLDS
+from app.data.brands import ALIASES, BRANDS, COMMON_WORDS, KEYWORDS, RISKY_TLDS, TRUSTED_TLDS, display_name
 from app.pipeline.evidence import Evidence, Signal
 from app.pipeline.urlutil import hostname_of, is_ip_literal, registered_domain
 
@@ -164,7 +164,7 @@ def check_lookalike(url_or_host: str, claimed_brands: Iterable[str] = ()) -> Evi
     label_tokens = [t for t in re.split(r"[-_]", label) if t]
     for brand in BRANDS:
         if is_official(host, brand):
-            ev.data["official_brand"] = brand
+            ev.data["official_brand"] = display_name(brand)
             continue
         hit = None
         for tok in label_tokens + ([label.replace("-", "")] if "-" in label else []):
@@ -176,18 +176,18 @@ def check_lookalike(url_or_host: str, claimed_brands: Iterable[str] = ()) -> Evi
             kind, tok = hit
             found_brands.add(brand)
             if kind == "lookalike":
-                sigs.append(Signal(code="lookalike_spelling", severity="high", message=f"'{tok}' imitates {brand} with look-alike characters, but this is not {brand}'s website."))
+                sigs.append(Signal(code="lookalike_spelling", severity="high", message=f"'{tok}' imitates {display_name(brand)} with look-alike characters, but this is not {display_name(brand)}'s website."))
             elif kind == "typo":
-                sigs.append(Signal(code="typosquat", severity="medium", message=f"'{tok}' is one typo away from {brand}, but this is not {brand}'s website."))
+                sigs.append(Signal(code="typosquat", severity="medium", message=f"'{tok}' is one typo away from {display_name(brand)}, but this is not {display_name(brand)}'s website."))
             else:
-                sigs.append(Signal(code="brand_in_domain", severity="medium", message=f"The website name includes '{brand}' but it is not {brand}'s website."))
+                sigs.append(Signal(code="brand_in_domain", severity="medium", message=f"The website name includes '{display_name(brand)}' but it is not {display_name(brand)}'s website."))
             continue
         # brand hiding in the subdomain: paypal.com.secure-login.top
         for sub in subs:
             for part in re.split(r"[-_]", sub):
                 if _match_token(part, brand) == "exact":
                     found_brands.add(brand)
-                    sigs.append(Signal(code="brand_in_subdomain", severity="high", message=f"'{brand}' appears at the start of the address, but the real site is {registered_domain(host)}."))
+                    sigs.append(Signal(code="brand_in_subdomain", severity="high", message=f"'{display_name(brand)}' appears at the start of the address, but the real site is {registered_domain(host)}."))
                     break
             else:
                 continue
@@ -197,7 +197,7 @@ def check_lookalike(url_or_host: str, claimed_brands: Iterable[str] = ()) -> Evi
     for claimed in claimed_brands:
         brand = resolve_brand(claimed)
         if brand and not is_official(host, brand):
-            sigs.append(Signal(code="sender_domain_mismatch", severity="high", message=f"The message claims to be from {claimed}, but the link goes to {registered_domain(host)}, which is not {brand}'s website."))
+            sigs.append(Signal(code="sender_domain_mismatch", severity="high", message=f"The message claims to be from {claimed}, but the link goes to {registered_domain(host)}, which is not {display_name(brand)}'s website."))
             ev.data.setdefault("claimed_mismatch", []).append(brand)
         elif brand and is_official(host, brand):
             ev.data.setdefault("claimed_match", []).append(brand)
@@ -210,7 +210,7 @@ def check_lookalike(url_or_host: str, claimed_brands: Iterable[str] = ()) -> Evi
         sigs.append(Signal(code="hyphen_heavy", severity="low", message="The website name is stuffed with hyphens."))
 
     ev.signals = _dedupe(sigs)
-    ev.data.update({"registered_domain": registered_domain(host), "brands_imitated": sorted(found_brands)})
+    ev.data.update({"registered_domain": registered_domain(host), "brands_imitated": sorted(display_name(b) for b in found_brands)})
     return ev
 
 
