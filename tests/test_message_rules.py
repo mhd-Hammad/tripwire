@@ -118,3 +118,35 @@ def test_sample_legit_messages_are_quiet(sample):
 
 def test_empty_message():
     assert codes("") == set()
+
+
+@pytest.mark.parametrize(
+    "text,code",
+    [
+        ("Send 0.05 BTC to unlock your withdrawal.", "fee_to_release"),
+        ("Pay $30 to activate your account and withdraw winnings", "fee_to_release"),
+        ("Message me on WhatsApp for the details", "moves_to_chat_app"),
+        ("Contact our agent on Telegram", "moves_to_chat_app"),
+    ],
+)
+def test_advance_fee_and_chat_app_rules(text, code):
+    assert code in codes(text)
+
+
+@pytest.mark.parametrize(
+    "text,code",
+    [
+        ("Scan the QR code to pay now", "scan_to_pay"),
+        ("Please scan this QR code below to verify your account", "scan_to_pay"),
+        ("Pay within 24 hours to avoid a $200 penalty", "threat_or_arrest"),
+        ("Your licence suspension will follow", "threat_or_arrest"),
+        ("You may be fined for late payment", "threat_or_arrest"),
+    ],
+)
+def test_qr_prompt_and_penalty_threat_rules(text, code):
+    assert code in codes(text)
+
+
+@pytest.mark.parametrize("text", ["Scan the QR code at the entrance to see the menu", "Scan the code on the box to register your warranty later"])
+def test_scanning_alone_is_not_a_scam(text):
+    assert "scan_to_pay" not in codes(text)

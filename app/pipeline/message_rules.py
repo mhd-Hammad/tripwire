@@ -52,7 +52,10 @@ RULES: list[Rule] = [
        rf"\b(?:send|pay)\b[^.!?\n]{{0,40}}\b(?:zelle|cash ?app|venmo|paypal\.me)\b|\b(?:zelle|cash ?app|venmo)\b[^.!?\n]{{0,30}}\b(?:me|us|to)\b"),
     _r("fee_to_release", "medium", "It asks for a small fee to release a package, prize or account.",
        r"\b(?:pay|fee|charge|deposit|cost)\b[^.!?\n]{0,50}\b(?:release|claim|unlock|redeliver\w*|customs|clearance|processing|your (?:prize|winnings|package|parcel))\b"
-       r"|\b(?:release|claim|unlock|redeliver\w*)\b[^.!?\n]{0,40}\b(?:fee|payment|deposit)\b"),
+       r"|\b(?:release|claim|unlock|redeliver\w*)\b[^.!?\n]{0,40}\b(?:fee|payment|deposit)\b"
+       r"|\b(?:send|pay|deposit|transfer)\b[^.!?\n]{0,50}\bto (?:unlock|release|claim|withdraw|activate)\b"),
+    _r("moves_to_chat_app", "medium", "It pushes you to continue on a private chat app, away from any official channel.",
+       r"\b(?:whatsapp|telegram|signal app|wechat|text me on|message me on|dm me)\b"),
     _r("asks_for_secrets", "high", "It asks you to hand over a password, code, PIN or card detail. Real companies do not.",
        rf"\b(?:enter|send|share|provide|confirm|verify|reply with|give|read out|tell us|submit|update)\b[^.!?\n]{{0,40}}\b{_SENSITIVE}\b", negatable=True),
     _r("remote_access", "high", "It asks you to install or allow remote-control software, which gives the caller full access to your device.",
@@ -63,8 +66,11 @@ RULES: list[Rule] = [
     _r("secrecy", "medium", "It tells you to keep this secret from family, your bank or the police.",
        r"\b(?:do not|don't|dont|never)\b[^.!?\n]{0,20}\b(?:tell|inform|speak|talk)\b[^.!?\n]{0,30}\b(?:family|friends|bank|police|staff|(?:anyone|anybody) (?:about|at|in))\b"
        r"|\bkeep (?:this|it) (?:a )?(?:secret|confidential|between us)\b"),
-    _r("threat_or_arrest", "medium", "It threatens arrest, legal action or loss of your account.",
-       r"\b(?:arrest\w*|warrant|lawsuit|legal action|prosecut\w*|deport\w*|court (?:order|date)|your (?:\w+ ){0,2}(?:account|card|access) (?:has been|will be|is|was) (?:suspended|locked|blocked|closed|terminated|limited|restricted|frozen|disabled))\b"),
+    _r("scan_to_pay", "medium", "It tells you to scan a QR code to pay or log in, a common way to hide a fake website.",
+       r"\bscan\b[^.!?\n]{0,25}\b(?:qr|code)\b[^.!?\n]{0,40}\b(?:pay|payment|verify|claim|log ?in|confirm|unlock|refund)\b"),
+    _r("threat_or_arrest", "medium", "It threatens arrest, legal action, penalties or loss of your account.",
+       r"\b(?:arrest\w*|warrant|lawsuit|legal action|prosecut\w*|deport\w*|court (?:order|date)|"
+       r"avoid (?:a |an |the )?(?:\$?\d+ )?(?:penalty|late fee|fine|additional fees?)|(?:license|licence) suspension|(?:will|may) be (?:fined|charged|penali[sz]ed)|your (?:\w+ ){0,2}(?:account|card|access) (?:has been|will be|is|was) (?:suspended|locked|blocked|closed|terminated|limited|restricted|frozen|disabled))\b"),
     _r("urgency", "low", "It pressures you to act immediately.",
        r"\b(?:within (?:the next )?\d+ ?(?:hours?|hrs?|minutes?|mins?)|immediately|right away|asap|last chance|final (?:notice|warning|reminder)|expires? (?:today|tonight|soon|in)|act now|urgent(?:ly)?|without delay)\b"),
     _r("too_good_to_be_true", "medium", "It promises a prize, windfall or easy money you did not ask for.",
