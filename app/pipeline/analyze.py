@@ -18,6 +18,7 @@ from app.pipeline.lookalike import check_lookalike
 from app.pipeline.message_rules import check_message_rules
 from app.pipeline.qr import read_qr_codes
 from app.pipeline.redirects import trace_redirects
+from app.pipeline.scam_types import classify, signal_codes
 from app.pipeline.scoring import score
 from app.pipeline.tls_check import check_tls
 from app.pipeline.urlutil import hostname_of, is_ip_literal, normalize_url, registered_domain
@@ -146,6 +147,8 @@ async def analyze(
     evidence.append(await _instant("message_rules", "message", check_message_rules(claims), emit))
     await emit({"type": "stage", "stage": "scoring"})
     verdict = score(claims, evidence)
+    if verdict.verdict != "likely_safe":
+        verdict.scam_type = classify(signal_codes(evidence, {r.code for r in verdict.reasons}), claims)
     if with_explanation:
         await emit({"type": "stage", "stage": "explaining"})
         verdict.explanation = await explain(client, verdict)

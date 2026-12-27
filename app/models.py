@@ -30,6 +30,12 @@ class ExtractedClaims(BaseModel):
     fallback_model_used: bool = False
 
 
+class ScamType(BaseModel):
+    id: str
+    name: str
+    how_it_works: list[str]
+
+
 class Reason(BaseModel):
     code: str
     severity: str
@@ -55,4 +61,5 @@ class Verdict(BaseModel):
     caveats: list[str]  # things that limit how far the verdict can be trusted
     claims: ExtractedClaims
     evidence: list[Evidence]
+    scam_type: ScamType | None = None
     explanation: Explanation | None = None
