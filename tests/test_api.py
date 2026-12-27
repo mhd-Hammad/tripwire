@@ -195,16 +195,17 @@ def test_page_has_the_privacy_notice():
 def test_script_never_writes_untrusted_text_as_html():
     from pathlib import Path
 
-    js = (Path(__file__).parent.parent / "app" / "static" / "app.js").read_text()
-    for banned in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
-        assert banned not in js
+    for name in ("app.js", "live.js"):
+        js = (Path(__file__).parent.parent / "app" / "static" / name).read_text()
+        for banned in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            assert banned not in js, (name, banned)
 
 
 def test_no_logo_or_favicon_assets():
     from pathlib import Path
 
     static = Path(__file__).parent.parent / "app" / "static"
-    assert sorted(p.name for p in static.iterdir()) == ["app.js", "index.html", "styles.css"]
+    assert sorted(p.name for p in static.iterdir()) == ["app.js", "index.html", "live.html", "live.js", "styles.css"]
     with make() as c:
         assert c.get("/favicon.ico").status_code == 204
         assert 'rel="icon"' not in c.get("/").text
@@ -215,3 +216,14 @@ def test_report_can_be_copied_downloaded_and_printed_from_the_page():
         html = c.get("/").text
     for button_id in ("copy", "download", "print"):
         assert f'id="{button_id}"' in html
+
+
+def test_live_page_has_no_inline_script_and_links_back():
+    import re
+
+    with make() as c:
+        html = c.get("/live").text
+        home = c.get("/").text
+    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html) and " onclick=" not in html and "style=" not in html
+    assert 'href="/live"' in home and 'href="/"' in html
+    assert "no audio" in html.lower() or "No audio" in html

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tripwire live call guard</title>
+  <meta name="description" content="Put a suspicious phone call on speaker. Tripwire listens, turns speech into text in your browser, and warns you the moment the caller asks for gift cards, codes or remote access.">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="wordmark" href="/">Tripwire</a>
+      <nav aria-label="Main"><a href="/">Check a message</a><a href="/live" aria-current="page" class="here">Live call guard</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="intro" class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Live call guard</p>
+        <h1>On a call that feels wrong?</h1>
+        <p class="lead">Put the call on speaker. Tripwire listens, and the moment the caller asks for gift cards, a code or control of your computer, it tells you to hang up.</p>
+        <ul class="points">
+          <li>Works while the call is happening, sentence by sentence</li>
+          <li>Speech becomes text in your browser. Only the text is sent</li>
+          <li>Nothing is stored, and no audio reaches our server</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 480 360" role="presentation" focusable="false">
+          <circle class="s-blob" cx="240" cy="180" r="160"/>
+          <rect class="s-phone" x="170" y="30" width="140" height="300" rx="26"/>
+          <rect class="s-notch" x="222" y="42" width="36" height="6" rx="3"/>
+          <rect class="s-line" x="190" y="80" width="100" height="10" rx="5"/>
+          <rect class="s-bubble" x="188" y="104" width="104" height="48" rx="12"/>
+          <rect class="s-line" x="198" y="116" width="70" height="7" rx="3.5"/>
+          <rect class="s-line" x="198" y="130" width="52" height="7" rx="3.5"/>
+          <rect class="s-bubble s-bubble-bad" x="188" y="164" width="104" height="48" rx="12"/>
+          <rect class="s-line" x="198" y="176" width="76" height="7" rx="3.5"/>
+          <rect class="s-line" x="198" y="190" width="44" height="7" rx="3.5"/>
+          <path class="w-wave" d="M130 150c-14 18-14 42 0 60M104 132c-26 28-26 76 0 104"/>
+          <path class="w-wave" d="M350 150c14 18 14 42 0 60M376 132c26 28 26 76 0 104"/>
+          <rect class="s-card" x="318" y="236" width="140" height="74" rx="14"/>
+          <text class="s-label" x="334" y="262">Live alert</text>
+          <text class="s-mid s-bad" x="334" y="292">Gift cards!</text>
+          <rect class="s-card" x="22" y="236" width="120" height="74" rx="14"/>
+          <text class="s-label" x="38" y="262">Risk now</text>
+          <text class="s-big s-bad" x="38" y="298">82</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="controls" class="card" aria-labelledby="controls-title">
+      <h2 id="controls-title">Start listening</h2>
+      <div class="actions">
+        <button id="start" class="primary" type="button">Start listening</button>
+        <button id="stop" class="ghost" type="button" hidden>End call and see summary</button>
+        <span class="or">or try a demo call</span>
+        <label for="demo-kind" class="sr-only">Demo call type</label>
+        <select id="demo-kind">
+          <option value="tech">Tech support scam</option>
+          <option value="bank">Bank fraud team</option>
+          <option value="irs">Tax agency threat</option>
+          <option value="friend">Normal call (no scam)</option>
+        </select>
+        <button id="demo" class="ghost" type="button">Play demo</button>
+      </div>
+      <p id="status" class="status" aria-live="polite">Not listening.</p>
+      <p class="privacy"><strong>Privacy:</strong> your browser's built-in speech recognition turns the call into text. In Chrome and Edge that recognition is done by Google's speech service. Tripwire's server receives only the text, over a live connection, and does not store it. For a real call, put it on speaker near your device. The demo needs no microphone.</p>
+    </section>
+
+    <section id="live" hidden aria-label="Live analysis">
+      <div id="alert" class="alert-banner" role="alert" aria-live="assertive" hidden>
+        <p class="alert-title" id="alert-title"></p>
+        <p class="alert-advice" id="alert-advice"></p>
+      </div>
+
+      <div class="live-grid">
+        <section class="card">
+          <h3>What is being said</h3>
+          <div id="transcript" class="transcript" aria-live="off" tabindex="0"></div>
+        </section>
+
+        <section class="card risk" id="risk-card">
+          <h3>Risk right now</h3>
+          <div class="score-num"><span id="score">0</span><span class="of">/100</span></div>
+          <p id="verdict-now" class="verdict-now">Listening…</p>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-bar"><div id="meter-fill" class="meter-fill"></div></div>
+            <div class="meter-scale"><span>Likely safe</span><span>Suspicious</span><span>Scam</span></div>
+          </div>
+          <p id="scam-type" class="muted" hidden></p>
+          <h4>Warning signs so far</h4>
+          <ul id="signals" class="reasons"></ul>
+          <p id="no-signals" class="muted">None yet.</p>
+          <div id="tactics" class="chips-row"></div>
+        </section>
+      </div>
+
+      <section class="card" id="alert-log-card" hidden>
+        <h3>Alerts during this call</h3>
+        <ol id="alert-log" class="todo"></ol>
+      </section>
+    </section>
+
+    <section id="summary" class="card" hidden aria-labelledby="summary-title">
+      <p id="summary-label" class="eyebrow"></p>
+      <h2 id="summary-title" tabindex="-1"></h2>
+      <p id="summary-text" class="summary"></p>
+      <h3>What to do now</h3>
+      <ol id="summary-steps" class="todo"></ol>
+      <details class="inner">
+        <summary><h3>Report draft you can copy</h3></summary>
+        <textarea id="report" rows="10" readonly></textarea>
+        <div class="actions"><button id="copy" class="ghost" type="button">Copy report</button><span id="copied" class="muted" hidden></span></div>
+      </details>
+      <div class="actions center"><button id="again" class="primary" type="button">Start a new call</button></div>
+    </section>
+
+    <div id="error" class="alert" role="alert" hidden></div>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Tripwire is a hackathon project (ForgeHacks December 2026, AI + Cybersecurity) built with AI assistance. It gives a risk assessment, not a guarantee. If a caller worries you, hang up and call the company back on a number you look up yourself.</p>
+  </footer>
+
+  <script src="/static/live.js" defer></script>
+</body>
+</html>

@@ -6,7 +6,7 @@ import logging
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket
 from pathlib import Path
 
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.limits import DailyBudget, SlidingWindowLimiter
 from app.api.uploads import sniff_image_mime
 from app.config import Settings
+from app.live import run_session
 from app.llm import LLMClient, LLMError
 from app.models import Verdict
 from app.pipeline.analyze import Tools, analyze
@@ -59,7 +60,11 @@ def create_app(
     @app.middleware("http")
     async def add_security_headers(request: Request, call_next):
         response = await call_next(request)
+        host = request.headers.get("host", "")
+        ws_host = host if all(c.isalnum() or c in ".-:[]" for c in host) else ""
         for k, v in SECURITY_HEADERS.items():
+            if k == "Content-Security-Policy" and ws_host:
+                v = v.replace("connect-src 'self';", f"connect-src 'self' ws://{ws_host} wss://{ws_host};")  # the live call socket, same host only
             response.headers.setdefault(k, v)
         return response
 
@@ -73,6 +78,38 @@ def create_app(
     @app.get("/", include_in_schema=False)
     async def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
+
+    @app.get("/live", include_in_schema=False)
+    async def live_page() -> FileResponse:
+        return FileResponse(STATIC_DIR / "live.html", media_type="text/html")
+
+    live_clients: set[str] = set()
+
+    @app.websocket("/ws/live")
+    async def live_socket(ws: WebSocket) -> None:
+        """Real-time call analysis. Receives transcript text only; see app/live.py."""
+        origin = ws.headers.get("origin")
+        host = ws.headers.get("host", "")
+        if origin and origin.split("://", 1)[-1] != host:
+            await ws.close(code=1008)  # a page on another site may not open this socket
+            return
+        key = ws.headers.get("x-forwarded-for", "").split(",")[-1].strip() if settings.trust_proxy and ws.headers.get("x-forwarded-for") else (ws.client.host if ws.client else "unknown")
+        if key in live_clients or len(live_clients) >= settings.max_live_sessions:
+            await ws.close(code=1013)  # one live session per person, and a cap overall
+            return
+        if not limiter.allow(key) or not budget.take():
+            await ws.close(code=1013)
+            return
+        live_clients.add(key)
+        await ws.accept()
+        try:
+            await run_session(ws, ws.app.state.llm)
+        finally:
+            live_clients.discard(key)
+            try:
+                await ws.close()
+            except RuntimeError:
+                pass
 
     @app.get("/favicon.ico", include_in_schema=False)
     async def favicon() -> Response:

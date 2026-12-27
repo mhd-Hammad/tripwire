@@ -40,7 +40,7 @@ def _r(code: str, severity: str, message: str, pattern: str, negatable: bool = F
 
 
 _SENSITIVE = (
-    r"(?:(?<!wifi )(?<!wi-fi )(?<!wi-fi network )password|passcode|pass code|pin(?: code| number)?|otp|one[- ]time (?:code|password|passcode)|"
+    r"(?:(?<!wifi )(?<!wi-fi )(?<!wi-fi network )password|passcode|(?:\w+[- ])?digit (?:code|number|pin)|pass code|pin(?: code| number)?|otp|one[- ]time (?:code|password|passcode)|"
     r"(?:verification|security|confirmation|authentication) code|cvv|cvc|ssn|social security(?: number)?|"
     r"card (?:number|details|info\w*)|account number|routing number|seed phrase|recovery phrase|secret phrase|"
     r"private key|log ?in (?:details|credentials|info\w*)|credentials)"
@@ -69,7 +69,7 @@ RULES: list[Rule] = [
     _r("moves_to_chat_app", "medium", "It pushes you to continue on a private chat app, away from any official channel.",
        r"\b(?:whatsapp|telegram|signal app|wechat|text me on|message me on|dm me)\b"),
     _r("asks_for_secrets", "high", "It asks you to hand over a password, code, PIN or card detail. Real companies do not.",
-       rf"\b(?:enter|send|share|provide|confirm|verify|reply with|give|read out|tell us|submit|update)\b[^.!?\n]{{0,40}}\b{_SENSITIVE}\b", negatable=True),
+       rf"\b(?:enter|send|share|provide|confirm|verify|reply with|give|read out|read me|read us|read back|tell us|tell me|submit|update)\b[^.!?\n]{{0,40}}\b{_SENSITIVE}\b", negatable=True),
     _r("remote_access", "high", "It asks you to install or allow remote-control software, which gives the caller full access to your device.",
        r"\b(?:anydesk|teamviewer|ultraviewer|quick ?support|ammyy|logmein|remote (?:access|session|desktop|support))\b"),
     _r("tech_support_scare", "high", "It uses a fake virus or hacking alert to push you to call, a classic tech-support scam.",
