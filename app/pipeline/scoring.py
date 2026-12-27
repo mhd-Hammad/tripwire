@@ -91,7 +91,11 @@ def score(claims: ExtractedClaims, evidence: list[Evidence]) -> Verdict:
     total = combine(list(best.values()))
 
     reasons.sort(key=lambda r: r.weight, reverse=True)
-    shown = [r for r in reasons if r.weight > 0][:MAX_REASONS]
+    one_per_code: list[Reason] = []
+    for r in reasons:
+        if r.weight > 0 and r.code not in {x.code for x in one_per_code}:
+            one_per_code.append(r)  # the same finding on two links is listed once, strongest first
+    shown = one_per_code[:MAX_REASONS]
 
     caveats: list[str] = []
     if claims.degraded:
