@@ -212,3 +212,21 @@ async def test_total_timeout_raises_llm_error():
     )
     with pytest.raises(LLMError, match="timed out"):
         await client.generate("hi")
+
+
+async def test_answer_split_across_parts_is_joined_and_thoughts_are_dropped():
+    body = {"candidates": [{"content": {"parts": [
+        {"text": "hidden reasoning", "thought": True},
+        {"text": '{"summary": "This'},
+        {"text": ' is a scam."}'},
+    ]}}]}
+    rec = Recorder({"gemini-3.5-flash-lite": [httpx.Response(200, json=body)]})
+    res = await make_client(rec).generate("hi")
+    assert res.text == '{"summary": "This is a scam."}'
+
+
+async def test_response_with_only_thought_parts_is_an_error_not_an_empty_answer():
+    body = {"candidates": [{"content": {"parts": [{"text": "thinking", "thought": True}]}}]}
+    rec = Recorder({"gemini-3.5-flash-lite": [httpx.Response(200, json=body)], "gemma-4-26b-a4b-it": [ok("fallback")]})
+    res = await make_client(rec).generate("hi")
+    assert res.text == "fallback"
