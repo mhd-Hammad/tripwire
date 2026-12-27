@@ -14,7 +14,7 @@
 
 Scam messages are written to be believed: a bank alert, a parcel fee, a boss who needs gift cards, a QR code on a parking notice. The people who get hurt most are rushed, tired or less comfortable with technology, such as older relatives, students, new migrants and anyone who is simply having a bad day. Existing checkers mostly give a bare score or a chatbot's opinion, so a person cannot tell why a message is risky or what to do next.
 
-Tripwire is for anyone holding a message they are unsure about. They paste it or upload a screenshot and get an answer they can understand and check.
+Tripwire is for anyone holding a message or a phone call they are unsure about. They paste a message, upload a screenshot, or put a call on speaker and get an answer they can understand and check. Voice scams are the case where there is no time to paste anything.
 
 ## Technical approach and how we used AI
 
@@ -24,9 +24,10 @@ Tripwire is a pipeline where AI is used for what it is good at and kept out of t
 2. **Real investigation, in parallel and shown live.** A redirect tracer follows every hop through an SSRF-safe HTTP client that refuses private and internal addresses. A registry (RDAP) lookup finds website age. A TLS check inspects the certificate. A look-alike detector catches `paypa1`, mixed alphabets and brands hidden in the address, and compares the link with who the message claims to be. Fixed rules scan the wording. QR codes in screenshots are decoded and their links get the same checks.
 3. **Scoring engine, no AI.** Each signal has a weight, weights combine as independent evidence into a 0 to 100 score, and every point traces back to a named finding. If links cannot be checked, the verdict is never "likely safe": unknown is not treated as safe.
 4. **Scam type**, chosen by fixed rules, with a short explanation of how that scam works.
-5. **Explainer (Gemini).** It never sees the message text, cannot change the verdict, and its output is validated (no links, no "this is safe" for a scam). If anything fails, a fixed template is used, so an explanation always exists.
+5. **Live call guard (real time).** A WebSocket streams the conversation, as text from the browser's speech recognition, to the server. After every sentence the whole call is re-scored with the same fixed rules and scoring table, so the risk climbs as the caller reveals what they want, and a new high-risk finding raises an alert at once ("They asked for gift cards. Hang up."). An AI pass every few seconds adds manipulation tactics. No audio reaches our server and nothing is stored. Checked on scripted calls and a mocked microphone only.
+6. **Explainer (Gemini).** It never sees the message text, cannot change the verdict, and its output is validated (no links, no "this is safe" for a scam). If anything fails, a fixed template is used, so an explanation always exists.
 
-Engineering: Python and FastAPI, a streaming endpoint that shows each check as it finishes, a Gemini client with rate limiting, retry and model fallback, strict input checks, abuse limits, a strict content-security policy, and 423 automated tests.
+Engineering: Python and FastAPI, a streaming endpoint that shows each check as it finishes, a Gemini client with rate limiting, retry and model fallback, strict input checks, abuse limits, a strict content-security policy, and 445 automated tests.
 
 **Benchmark, with honest results.** We wrote 84 messages (scams and tricky legitimate ones such as bank alerts, 2FA codes and invoices) and compared Tripwire with a plain "ask the same model" prompt. On our held-out set of 24, Tripwire caught 10 of 12 scams with 1 false alarm in 12, while the plain prompt caught 12 of 12 with none. So a plain prompt is a strong detector and beat us on this small set. What Tripwire adds is evidence you can check, an explanation for every point of the score, a verdict that does not rest on a model's opinion alone, and graceful behavior when the AI is unavailable. The first benchmark run also found a real weakness (scams that rely only on wording) that led to the fixed-list tactics step. Full tables and limits are in benchmark/RESULTS.md.
 
@@ -43,8 +44,8 @@ Everything. The project was started on December 26, 2026 and built entirely duri
 
 ## Built with
 
-Python, FastAPI, Uvicorn, httpx, Pydantic, Google Gemini API, Gemma, zxing-cpp, Pillow, HTML, CSS, JavaScript, pytest, Docker, Render.
+Python, FastAPI, WebSockets, Web Speech API, Uvicorn, httpx, Pydantic, Google Gemini API, Gemma, zxing-cpp, Pillow, HTML, CSS, JavaScript, pytest, Docker, Render.
 
 ## Known limits
 
-English only. About 45 well-known brands. No voice calls or voice notes. Small, hand-written benchmark. A new real business can look young on website age, so age is one signal among many. Tripwire gives a risk assessment, not a guarantee.
+English only. About 45 well-known brands. Live call guard depends on browser speech recognition (Chrome or Edge), works on text only, and has been tested on scripted calls, not real recordings. No voice notes. Small, hand-written benchmark. A new real business can look young on website age, so age is one signal among many. Tripwire gives a risk assessment, not a guarantee.
