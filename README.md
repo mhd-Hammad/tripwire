@@ -51,7 +51,7 @@ In a scripted tech-support demo the score goes 0, 76 (a fake virus alert, 8 seco
 
 ## How it is tested, and what the results say
 
-472 automated tests, plus a benchmark of 120 hand-written messages in three sets (scams, and tricky legitimate ones such as bank alerts, 2FA codes and invoices) compared with a plain "ask the same model" baseline. Full tables, errors and limits are in [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
+485 automated tests, plus a benchmark of 120 hand-written messages in three sets (scams, and tricky legitimate ones such as bank alerts, 2FA codes and invoices) compared with a plain "ask the same model" baseline. Full tables, errors and limits are in [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
 
 | Fresh set (36 messages, written after the design was fixed) | Scams caught | Legitimate wrongly flagged |
 |---|---|---|
@@ -82,17 +82,17 @@ pip install -r requirements-dev.txt
 cp .env.example .env        # then put your Gemini API key in .env
 uvicorn app.main:app --reload
 # open http://localhost:8000
-pytest                      # 472 tests, no network or key needed
+pytest                      # 485 tests, no network or key needed
 python -m benchmark.run --set heldout   # needs the key
 ```
 
-Settings (environment variables): `GEMINI_API_KEY`, `TRIPWIRE_RATE_PER_MINUTE`, `TRIPWIRE_DAILY_CAP`, `TRIPWIRE_MAX_CONCURRENT`, `TRIPWIRE_TRUST_PROXY` (set to 1 behind a proxy you control), `TRIPWIRE_CACHE` (development only).
+Settings (environment variables): `GEMINI_API_KEY`, `GROQ_API_KEY` (optional second provider, used when Gemini is rate limited), `TRIPWIRE_RATE_PER_MINUTE`, `TRIPWIRE_DAILY_CAP`, `TRIPWIRE_MAX_CONCURRENT`, `TRIPWIRE_TRUST_PROXY` (set to 1 behind a proxy you control), `TRIPWIRE_CACHE` (development only).
 
 Deploy: a `Dockerfile` and a Render blueprint (`render.yaml`) are included. Set `GEMINI_API_KEY` in the host's dashboard, never in the repo.
 
 ## Stack
 
-Python 3.11, FastAPI (HTTP, NDJSON streaming and WebSockets), Uvicorn, httpx, Pydantic. Plain HTML, CSS and JavaScript for the page (no framework, no build step). Google Gemini API (Flash-Lite, with Gemma as fallback). zxing-cpp and Pillow for QR codes. No database. pytest for tests.
+Python 3.11, FastAPI (HTTP, NDJSON streaming and WebSockets), Uvicorn, httpx, Pydantic. Plain HTML, CSS and JavaScript for the page (no framework, no build step). Google Gemini API (Flash-Lite), with Groq-hosted models (Qwen, gpt-oss) and Gemma as fallbacks. zxing-cpp and Pillow for QR codes. No database. pytest for tests.
 
 ## Project layout
 
@@ -104,7 +104,7 @@ app/live.py            live call guard (WebSocket session, alerts)
 app/pipeline/          extractor, evidence tools, scoring, scam types, explainer, analyze
 app/static/            the web page
 benchmark/             messages, runner, results, report
-tests/                 472 tests
+tests/                 485 tests
 ```
 
 ## Limits
